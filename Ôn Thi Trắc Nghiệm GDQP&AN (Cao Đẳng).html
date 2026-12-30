@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ôn Thi GDQP&AN - Trình Độ Cao Đẳng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            army: {
+              50: '#f4f7f2',
+              100: '#e5ece1',
+              200: '#ccdbc5',
+              300: '#a6c09a',
+              400: '#7aa06a',
+              500: '#587f49',
+              600: '#436436',
+              700: '#354f2c',
+              800: '#2b4024',
+              900: '#24351f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7f2;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-army-700 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center border border-white/20">
+          <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight tracking-tight">GDQP&AN CAO ĐẲNG</h1>
+          <p class="text-[10px] text-army-100 font-medium">124 câu • 10 bài • Offline</p>
+        </div>
+      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="openShareModal()" class="text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          <span class="hidden sm:inline">Mở trên ĐT</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 pb-24"></main>
+
+  <!-- Jump Grid Modal (Quiz Navigation) -->
+  <div id="jumpModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[80vh] flex flex-col animate-fade-in">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-800">Danh sách câu hỏi</h3>
+          <p id="jumpSubtitle" class="text-xs text-slate-500">Chạm vào số để chuyển nhanh</p>
+        </div>
+        <button onclick="closeJumpModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <div id="jumpGrid" class="grid grid-cols-6 sm:grid-cols-8 gap-2"></div>
+      </div>
+      <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 rounded-b-2xl flex items-center justify-between text-xs text-slate-600">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>Đúng</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>Sai</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span>Chưa làm</span>
+        </div>
+        <button onclick="finishQuiz()" class="font-semibold text-army-700 hover:underline">Nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share / Guide Modal -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-fade-in">
+      <div class="bg-army-700 px-5 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">Hướng dẫn mở trên điện thoại</h3>
+        <button onclick="closeShareModal()" class="text-white/80 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-600">
+        <p class="leading-relaxed">Ứng dụng chạy <strong>100% nội bộ (offline)</strong> trong 1 file duy nhất, không cần mạng sau khi đã tải.</p>
+        <div class="bg-army-50 border border-army-200 rounded-xl p-3 space-y-2 text-slate-700">
+          <p class="font-semibold text-army-800">Cách chia sẻ cho bạn bè cùng ôn:</p>
+          <ol class="list-decimal list-inside space-y-1 text-xs leading-relaxed">
+            <li>Gửi trực tiếp file <code>index.html</code> qua <strong>Zalo, Telegram, Messenger</strong> hoặc Google Drive.</li>
+            <li>Trên điện thoại, chạm vào file vừa nhận và chọn <strong>Mở bằng trình duyệt (Chrome / Safari)</strong>.</li>
+            <li>Nếu đã đưa lên web (GitHub Pages / Netlify), chỉ cần sao chép link bên dưới gửi cho mọi người.</li>
+          </ol>
+        </div>
+        <button onclick="copyLink()" class="w-full py-2.5 rounded-xl bg-army-600 hover:bg-army-700 text-white font-semibold transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Sao chép đường dẫn hiện tại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] hidden bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
+
+<script>
+// ============================================================
+// DỮ LIỆU 10 BÀI (CĐ1 - CĐ10) — TỔNG CỘNG 124 CÂU HỎI
+// ============================================================
+const LESSONS = [
+  { id: 1, code: 'CĐ1', part: 'KT1', title: 'Nhập môn Giáo dục quốc phòng và an ninh', count: 4 },
+  { id: 2, code: 'CĐ2', part: 'KT1', title: 'Phòng, chống chiến lược “Diễn biến hòa bình”, bạo loạn lật đổ', count: 14 },
+  { id: 3, code: 'CĐ3', part: 'KT1', title: 'Xây dựng lực lượng dân quân tự vệ, dự bị động viên', count: 14 },
+  { id: 4, code: 'CĐ4', part: 'KT1', title: 'Xây dựng và bảo vệ chủ quyền lãnh thổ, biên giới quốc gia', count: 15 },
+  { id: 5, code: 'CĐ5', part: 'KT1', title: 'Một số vấn đề cơ bản về dân tộc và tôn giáo', count: 14 },
+  { id: 6, code: 'CĐ6', part: 'KT1', title: 'Phòng, chống tội phạm và tệ nạn xã hội', count: 15 },
+  { id: 7, code: 'CĐ7', part: 'KT2', title: 'Bảo vệ an ninh chính trị, kinh tế, văn hóa, tư tưởng', count: 11 },
+  { id: 8, code: 'CĐ8', part: 'KT2', title: 'Chiến tranh nhân dân bảo vệ Tổ quốc Việt Nam XHCN', count: 14 },
+  { id: 9, code: 'CĐ9', part: 'KT2', title: 'Xây dựng lực lượng vũ trang nhân dân', count: 11 },
+  { id: 10, code: 'CĐ10', part: 'KT2', title: 'Kết hợp phát triển KT-XH với tăng cường củng cố QP&AN', count: 12 }
+];
+
+// Cấu trúc mỗi câu: [id, lessonId, question, options[4], correctIndex (0-3), explanation]
+const RAW_QUESTIONS = [
+  // ================= CĐ1 (4 câu) =================
+  [1, 1, 'Vị trí môn học Giáo dục quốc phòng và an ninh trong chương trình đào tạo trình độ cao đẳng là gì?', [
+    'Là môn học điều kiện, bắt buộc, thuộc khối các môn học chung',
+    'Là môn học tự chọn, thuộc khối kiến thức chuyên ngành',
+    'Là môn học bổ trợ, không bắt buộc kiểm tra đánh giá',
+    'Là môn học thực hành, chỉ dành cho sinh viên nam'
+  ], 0, 'Môn Giáo dục quốc phòng và an ninh là môn học điều kiện, bắt buộc, thuộc khối các môn học chung trong chương trình đào tạo trình độ cao đẳng.'],
+  [2, 1, 'Nội dung nào sau đây thuộc mục tiêu về kiến thức của môn học GDQP&AN trình độ cao đẳng?', [
+    'Trình bày được chiến lược “diễn biến hòa bình”, bạo loạn lật đổ; xây dựng DQTV, DBĐV; chủ quyền lãnh thổ; đội ngũ, vũ khí bộ binh và cấp cứu, chuyển thương',
+    'Chỉ cần nắm vững kỹ năng sử dụng máy tính và ngoại ngữ chuyên ngành quân sự',
+    'Chỉ nghiên cứu lịch sử các cuộc chiến tranh thế giới cổ đại và trung đại',
+    'Chỉ tập trung vào quản lý kinh tế và tài chính trong doanh nghiệp nhà nước'
+  ], 0, 'Người học cần trình bày được: diễn biến hòa bình, bạo loạn lật đổ; xây dựng DQTV và DBĐV; chủ quyền lãnh thổ, biên giới; dân tộc, tôn giáo; phòng chống tội phạm và TNXH; bảo vệ ANCT-KT-VH-TT; xây dựng LLVT; kết hợp KT-XH với QP-AN; cùng đội ngũ, vũ khí bộ binh và cấp cứu, chuyển thương.'],
+  [3, 1, 'Mục tiêu về năng lực tự chủ và trách nhiệm của môn học GDQP&AN yêu cầu người học điều gì?', [
+    'Luôn cảnh giác trước âm mưu chống phá; chấp hành đường lối, pháp luật; rèn bản lĩnh chính trị, lối sống kỷ luật; sẵn sàng bảo vệ Tổ quốc',
+    'Chỉ tham gia các hoạt động bảo vệ Tổ quốc khi đã tốt nghiệp và đi làm',
+    'Tự do quyết định việc chấp hành kỷ luật tùy theo hoàn cảnh cá nhân',
+    'Chỉ tập trung vào học tập chuyên môn, không cần quan tâm đến an ninh xã hội'
+  ], 0, 'Luôn cảnh giác trước âm mưu, thủ đoạn chống phá; chấp hành đường lối của Đảng, chính sách, pháp luật của Nhà nước; rèn bản lĩnh chính trị, đạo đức, lối sống kỷ luật và tác phong nhanh nhẹn; sẵn sàng tham gia xây dựng, bảo vệ Tổ quốc.'],
+  [4, 1, 'Trong quan hệ quân nhân, cách xưng hô theo điều lệnh như thế nào là đúng?', [
+    'Gọi nhau là “đồng chí” và xưng “tôi”; người nghe gọi tên trả lời “Có”, nhận lệnh xong trả lời “Rõ”',
+    'Gọi nhau là “anh/chị/em” và xưng “mình”; khi nhận lệnh chỉ cần gật đầu',
+    'Gọi nhau bằng biệt danh thân mật trong mọi tình huống giao tiếp',
+    'Không cần tự giới thiệu và chào khi báo cáo cấp trên'
+  ], 0, 'Trong quan hệ quân nhân, gọi nhau là “đồng chí” và xưng “tôi”; sau tiếng “đồng chí” có thể gọi cấp bậc, chức vụ hoặc họ tên. Người nghe gọi tên trả lời “Có”; nhận lệnh hoặc trao đổi xong trả lời “Rõ”. Khi báo cáo phải chào và tự giới thiệu theo điều lệnh.'],
+
+  // ================= CĐ2 (14 câu) =================
+  [5, 2, 'Mục đích của chiến lược “Diễn biến hòa bình” là gì?', [
+    'Làm suy yếu và từng bước chuyển hóa chế độ chính trị của các nước tiến bộ, trước hết là các nước XHCN, từ bên trong bằng biện pháp phi quân sự là chủ yếu',
+    'Sử dụng vũ khí hạt nhân để tiêu diệt ngay lập tức các nước xã hội chủ nghĩa',
+    'Thúc đẩy hợp tác kinh tế bình đẳng để giúp các nước XHCN phát triển nhanh hơn',
+    'Gìn giữ hòa bình thế giới thông qua các tổ chức nhân đạo quốc tế'
+  ], 0, 'Làm suy yếu và từng bước chuyển hóa chế độ chính trị của các nước tiến bộ, trước hết là các nước XHCN, từ bên trong bằng biện pháp phi quân sự là chủ yếu, tiến tới xóa bỏ vai trò lãnh đạo của Đảng Cộng sản và chế độ XHCN.'],
+  [6, 2, 'Chủ thể của chiến lược “Diễn biến hòa bình” là ai?', [
+    'Chủ nghĩa đế quốc và các thế lực phản động, thù địch phối hợp với phần tử cơ hội, chống đối trong nước và phản động lưu vong',
+    'Chỉ riêng các tổ chức tội phạm kinh tế xuyên quốc gia',
+    'Các quốc gia đang phát triển ở khu vực Đông Nam Á',
+    'Các doanh nghiệp tư nhân có vốn đầu tư nước ngoài'
+  ], 0, 'Chủ thể là chủ nghĩa đế quốc và các thế lực phản động, thù địch; chúng phối hợp với các phần tử cơ hội, chống đối ở trong nước và lực lượng phản động lưu vong.'],
+  [7, 2, 'Khái niệm “Bạo loạn lật đổ” được hiểu đúng là gì?', [
+    'Hành động chống phá bằng bạo lực có tổ chức của lực lượng phản động hoặc ly khai, đối lập trong nước hay câu kết với nước ngoài nhằm gây rối loạn an ninh hoặc lật đổ chính quyền',
+    'Các cuộc tranh luận hòa bình về chính sách kinh tế trong nghị trường',
+    'Hoạt động diễn tập phòng chống thiên tai và cứu hộ cứu nạn ở địa phương',
+    'Các mâu thuẫn dân sự phát sinh trong sinh hoạt hàng ngày giữa người dân'
+  ], 0, 'Bạo loạn lật đổ là hành động chống phá bằng bạo lực có tổ chức của lực lượng phản động hoặc ly khai, đối lập trong nước hay câu kết với nước ngoài, nhằm gây rối loạn an ninh chính trị, trật tự an toàn xã hội hoặc lật đổ chính quyền.'],
+  [8, 2, 'Các hình thức của bạo loạn lật đổ bao gồm những hình thức nào?', [
+    'Bạo loạn chính trị, bạo loạn vũ trang và bạo loạn chính trị kết hợp với vũ trang',
+    'Bạo loạn kinh tế, bạo loạn văn hóa và bạo loạn tư tưởng',
+    'Bạo loạn mềm, bạo loạn mạng và bạo loạn ngoại giao',
+    'Chỉ duy nhất hình thức bạo loạn vũ trang'
+  ], 0, 'Hình thức của bạo loạn lật đổ gồm: bạo loạn chính trị, bạo loạn vũ trang và bạo loạn chính trị kết hợp với vũ trang.'],
+  [9, 2, 'Mục tiêu nhất quán của chiến lược “Diễn biến hòa bình” đối với cách mạng Việt Nam là gì?', [
+    'Xóa bỏ vai trò lãnh đạo của Đảng Cộng sản Việt Nam, xóa bỏ chế độ XHCN, lái Việt Nam đi theo quỹ đạo tư bản chủ nghĩa',
+    'Giúp Việt Nam hoàn thiện nhanh hơn kinh tế thị trường định hướng XHCN',
+    'Thúc đẩy giao lưu văn hóa và nâng cao vị thế quốc tế của Việt Nam',
+    'Tăng cường viện trợ không hoàn lại để xóa đói giảm nghèo ở vùng sâu vùng xa'
+  ], 0, 'Mục tiêu nhất quán là xóa bỏ vai trò lãnh đạo của Đảng Cộng sản Việt Nam, xóa bỏ chế độ XHCN, lái Việt Nam đi theo quỹ đạo tư bản chủ nghĩa và lệ thuộc vào bên ngoài.'],
+  [10, 2, 'Thủ đoạn của chiến lược “Diễn biến hòa bình” chống phá về kinh tế Việt Nam là gì?', [
+    'Thúc đẩy kinh tế tư nhân đối lập kinh tế nhà nước; lợi dụng hợp tác, đầu tư, viện trợ gây sức ép; làm chệch định hướng XHCN',
+    'Chấm dứt hoàn toàn mọi hoạt động thương mại và đầu tư với Việt Nam',
+    'Hỗ trợ Việt Nam củng cố vai trò chủ đạo của kinh tế nhà nước',
+    'Xóa bỏ chênh lệch giàu nghèo và ngăn chặn tham nhũng ở các địa phương'
+  ], 0, 'Thúc đẩy kinh tế tư nhân phát triển theo hướng đối lập với kinh tế nhà nước; lợi dụng hợp tác, đầu tư, viện trợ và hội nhập để gây sức ép, chi phối; khoét sâu khó khăn, yếu kém, tham nhũng, chênh lệch giàu nghèo; làm chệch định hướng XHCN.'],
+  [11, 2, 'Thủ đoạn của chiến lược “Diễn biến hòa bình” chống phá Việt Nam về chính trị là gì?', [
+    'Phủ nhận vai trò lãnh đạo của Đảng; đòi “đa nguyên chính trị, đa đảng đối lập”, “phi chính trị hóa” LLVT; thúc đẩy “tự diễn biến”, “tự chuyển hóa”',
+    'Củng cố sự đoàn kết nội bộ và nâng cao uy tín của các tổ chức Đảng',
+    'Đề cao chủ nghĩa Mác - Lênin và tư tưởng Hồ Chí Minh trong hệ thống giáo dục',
+    'Tăng cường hiệu lực quản lý nhà nước và pháp luật XHCN'
+  ], 0, 'Phủ nhận nền tảng tư tưởng và vai trò lãnh đạo của Đảng; đòi đa nguyên chính trị, đa đảng đối lập, phi chính trị hóa LLVT; lợi dụng dân chủ, nhân quyền, dân tộc, tôn giáo để chia rẽ nội bộ, kích động chống đối, thúc đẩy “tự diễn biến”, “tự chuyển hóa”.'],
+  [12, 2, 'Thủ đoạn chống phá Việt Nam về tư tưởng - văn hóa là gì?', [
+    'Xuyên tạc chủ nghĩa Mác - Lênin, tư tưởng HCM, lịch sử; truyền bá lối sống thực dụng, cá nhân; lợi dụng mạng xã hội phát tán thông tin sai trái',
+    'Bảo tồn và phát huy các giá trị văn hóa truyền thống tốt đẹp của dân tộc',
+    'Khuyến khích thanh niên học tập lịch sử cách mạng và rèn luyện đạo đức',
+    'Tăng cường kiểm soát chặt chẽ các thông tin xấu độc trên không gian mạng'
+  ], 0, 'Xuyên tạc chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh và lịch sử cách mạng; truyền bá lối sống thực dụng, cá nhân; lợi dụng báo chí, internet, mạng xã hội và giao lưu văn hóa để phát tán thông tin sai trái, hạ thấp giá trị văn hóa dân tộc.'],
+  [13, 2, 'Để vô hiệu hóa lực lượng vũ trang nhân dân, thủ đoạn chủ yếu của các thế lực thù địch là gì?', [
+    'Thúc đẩy “phi chính trị hóa” quân đội và công an; chia rẽ LLVT với Đảng, Nhà nước và nhân dân',
+    'Tăng cường trang bị vũ khí hiện đại cho quân đội và công an Việt Nam',
+    'Đề cao truyền thống anh hùng và bản chất cách mạng của LLVT nhân dân',
+    'Mở rộng đào tạo sĩ quan quân đội tại các trường đại học dân sự'
+  ], 0, 'Thúc đẩy “phi chính trị hóa” quân đội và công an; chia rẽ lực lượng vũ trang với Đảng, Nhà nước và nhân dân; xuyên tạc bản chất, truyền thống, chức năng, nhiệm vụ để làm suy giảm ý chí chiến đấu.'],
+  [14, 2, 'Thủ đoạn chống phá trên lĩnh vực quốc phòng - an ninh của chiến lược “Diễn biến hòa bình” là gì?', [
+    'Phá hoại tiềm lực, thế trận QPTD và ANND; thu thập bí mật; kích động gây mất ổn định; lợi dụng hợp tác và vấn đề chủ quyền để gây sức ép',
+    'Giúp Việt Nam xây dựng khu vực phòng thủ tỉnh, thành phố vững chắc',
+    'Chia sẻ công nghệ quốc phòng hiện đại miễn phí cho Việt Nam',
+    'Hỗ trợ giữ gìn tuyệt đối bí mật quân sự và an ninh quốc gia'
+  ], 0, 'Phá hoại tiềm lực, thế trận QPTD và ANND; kích động gây mất ổn định; thu thập bí mật; tuyên truyền phi chính trị hóa LLVT; lợi dụng hợp tác QP-AN và các vấn đề chủ quyền, dân tộc, tôn giáo để gây sức ép.'],
+  [15, 2, 'Thủ đoạn chống phá trên lĩnh vực đối ngoại nhằm chia rẽ Việt Nam với những quốc gia, tổ chức nào?', [
+    'Lào, Campuchia, các nước XHCN, bạn bè truyền thống và cộng đồng quốc tế, ASEAN',
+    'Chỉ nhằm chia rẽ Việt Nam với các nước ở khu vực Nam Mỹ',
+    'Không nhằm chia rẽ Việt Nam với bất kỳ nước láng giềng nào',
+    'Chỉ nhằm chia rẽ quan hệ giữa các tỉnh miền núi với miền xuôi'
+  ], 0, 'Nhằm chia rẽ Việt Nam với Lào, Campuchia và các nước XHCN, các nước bạn bè truyền thống; đồng thời gây chia rẽ Việt Nam với ASEAN và cộng đồng quốc tế để cô lập nước ta.'],
+  [16, 2, 'Thủ đoạn cơ bản mà các thế lực thù địch sử dụng trong quá trình gây bạo loạn là gì?', [
+    'Lợi dụng mâu thuẫn, khiếu kiện, dân tộc, tôn giáo; kích động gây rối, biểu tình; phát triển từ bạo loạn chính trị thành bạo loạn vũ trang',
+    'Chỉ sử dụng lực lượng quân sự nước ngoài tấn công trực diện ngay từ đầu',
+    'Gửi văn bản kiến nghị hòa bình đến chính quyền các cấp',
+    'Kêu gọi người dân tham gia sản xuất kinh doanh để ổn định đời sống'
+  ], 0, 'Lợi dụng mâu thuẫn, khiếu kiện và các vấn đề dân tộc, tôn giáo, dân chủ, nhân quyền; tuyên truyền kích động, tập hợp lực lượng, gây rối, biểu tình; từ bạo loạn chính trị phát triển thành bạo loạn vũ trang, kết hợp hỗ trợ từ bên ngoài.'],
+  [17, 2, 'Đâu là quan điểm chỉ đạo đúng trong đấu tranh phòng, chống chiến lược “Diễn biến hòa bình”?', [
+    'Là nhiệm vụ cấp bách, thường xuyên, lâu dài của toàn Đảng, toàn dân, toàn quân; kết hợp xây và chống, lấy xây vững mạnh là cơ bản',
+    'Chỉ là nhiệm vụ riêng của lực lượng Công an nhân dân và Quân đội nhân dân',
+    'Chỉ cần đấu tranh khi đã xảy ra bạo loạn vũ trang trên thực tế',
+    'Chỉ sử dụng biện pháp đối ngoại mà không cần giữ vững ổn định bên trong'
+  ], 0, 'Đấu tranh là nhiệm vụ cấp bách, thường xuyên, lâu dài của toàn Đảng, toàn dân, toàn quân và cả hệ thống chính trị; chủ động phòng ngừa; xử lý kiên quyết, linh hoạt, đúng pháp luật; kết hợp xây và chống, lấy xây vững mạnh là cơ bản.'],
+  [18, 2, 'Giải pháp nào sau đây góp phần phòng, chống chiến lược “Diễn biến hòa bình”, bạo loạn lật đổ?', [
+    'Đẩy lùi suy thoái, củng cố niềm tin; nâng cao cảnh giác; xây dựng hệ thống chính trị, kinh tế, đại đoàn kết và LLVT vững mạnh; đấu tranh trên không gian mạng',
+    'Hạn chế hoàn toàn việc sử dụng Internet và giao lưu quốc tế',
+    'Cắt giảm đầu tư cho quốc phòng và an ninh ở các vùng biên giới',
+    'Bỏ qua các khiếu kiện nhỏ của người dân ở cơ sở để tránh tốn thời gian'
+  ], 0, 'Đẩy lùi suy thoái, củng cố niềm tin; nâng cao cảnh giác và giáo dục chính trị; xây dựng hệ thống chính trị, kinh tế và đại đoàn kết vững mạnh; giải quyết tốt dân tộc, tôn giáo, khiếu kiện; xây dựng LLVT vững mạnh; đấu tranh trên không gian mạng.'],
+
+  // ================= CĐ3 (14 câu) =================
+  [19, 3, 'Dân quân tự vệ là lực lượng như thế nào?', [
+    'Lực lượng vũ trang quần chúng không thoát ly sản xuất, công tác',
+    'Lực lượng quân đội thường trực thoát ly hoàn toàn sản xuất',
+    'Lực lượng cảnh sát chuyên trách làm nhiệm vụ điều tra tội phạm',
+    'Lực lượng tình nguyện dân sự không thuộc hệ thống vũ trang'
+  ], 0, 'Dân quân tự vệ là lực lượng vũ trang quần chúng không thoát ly sản xuất, công tác; tổ chức ở địa phương gọi là dân quân, ở cơ quan, tổ chức gọi là tự vệ.'],
+  [20, 3, 'Vị trí, vai trò của lực lượng dân quân tự vệ là gì?', [
+    'Là thành phần của LLVT nhân dân; bảo vệ Đảng, chính quyền, nhân dân ở cơ sở; nòng cốt cùng toàn dân đánh giặc tại địa phương',
+    'Là lực lượng thay thế hoàn toàn bộ đội chủ lực trong mọi chiến dịch lớn',
+    'Chỉ làm nhiệm vụ giữ gìn trật tự giao thông tại các đô thị lớn',
+    'Không thuộc thành phần của lực lượng vũ trang nhân dân'
+  ], 0, 'Là thành phần của lực lượng vũ trang nhân dân; lực lượng bảo vệ Đảng, chính quyền, tính mạng, tài sản của nhân dân và cơ quan, tổ chức ở cơ sở; làm nòng cốt cùng toàn dân đánh giặc tại địa phương, cơ sở.'],
+  [21, 3, 'Nhiệm vụ của lực lượng dân quân tự vệ bao gồm nội dung nào sau đây?', [
+    'Sẵn sàng chiến đấu; phối hợp bảo vệ chủ quyền, an ninh trật tự; huấn luyện, diễn tập; tham gia phòng thủ dân sự, cứu hộ cứu nạn',
+    'Trực tiếp xét xử các vụ án hình sự tại tòa án nhân dân các cấp',
+    'Ban hành các đạo luật về quốc phòng và an ninh quốc gia',
+    'Chỉ hoạt động khi đất nước có lệnh tổng động viên chiến tranh'
+  ], 0, 'Sẵn sàng chiến đấu, phục vụ chiến đấu; phối hợp bảo vệ chủ quyền, an ninh biên giới, biển đảo, ANCT-TTATXH; huấn luyện, diễn tập; tham gia phòng thủ dân sự, phòng chống thiên tai, dịch bệnh, cứu hộ cứu nạn, bảo vệ rừng.'],
+  [22, 3, 'Thành phần của lực lượng dân quân tự vệ gồm những lực lượng nào?', [
+    'DQTV tại chỗ, cơ động, thường trực, biển và các lực lượng phòng không, pháo binh, trinh sát, thông tin, công binh, phòng hóa, y tế',
+    'Chỉ gồm dân quân tại chỗ và dân quân cơ động',
+    'Gồm sĩ quan dự bị, quân nhân chuyên nghiệp dự bị và hạ sĩ quan dự bị',
+    'Gồm hải quân, lục quân, phòng không - không quân'
+  ], 0, 'Gồm dân quân tự vệ tại chỗ, dân quân tự vệ cơ động, dân quân thường trực, dân quân tự vệ biển và DQTV phòng không, pháo binh, trinh sát, thông tin, công binh, phòng hóa, y tế.'],
+  [23, 3, 'Lực lượng dân quân tự vệ được tổ chức theo các đơn vị nào?', [
+    'Tổ, tiểu đội, trung đội, đại đội, hải đội, tiểu đoàn tùy loại lực lượng và yêu cầu nhiệm vụ',
+    'Quân đoàn, sư đoàn và quân khu trên phạm vi cả nước',
+    'Chỉ tổ chức thành các tổ nhỏ từ 3 đến 5 người',
+    'Tổ chức thành các bộ, cục, vụ, viện thuộc Chính phủ'
+  ], 0, 'Tổ chức thành tổ, tiểu đội, trung đội, đại đội, hải đội, tiểu đoàn tùy loại lực lượng và yêu cầu nhiệm vụ; có Ban CHQS cấp xã, cơ quan, tổ chức.'],
+  [24, 3, 'Chỉ huy trưởng Ban chỉ huy quân sự cấp xã là người như thế nào?', [
+    'Là ủy viên UBND cấp xã, sĩ quan dự bị (nếu chưa đủ tiêu chuẩn thì phải đào tạo ngành quân sự cơ sở và phong quân hàm sĩ quan dự bị)',
+    'Là đại diện bất kỳ do người dân bầu trực tiếp không cần qua đào tạo',
+    'Là công chức tài chính kiêm nhiệm tại ủy ban nhân dân huyện',
+    'Bắt buộc phải là sĩ quan cao cấp cấp tướng của quân đội thường trực'
+  ], 0, 'Là ủy viên Ủy ban nhân dân cấp xã, sĩ quan dự bị; trường hợp chưa đủ tiêu chuẩn sĩ quan dự bị thì phải được đào tạo ngành quân sự cơ sở và được phong quân hàm sĩ quan dự bị theo quy định.'],
+  [25, 3, 'Trong thời bình, thời gian huấn luyện quân sự, giáo dục chính trị, pháp luật hằng năm đối với Dân quân thường trực là bao nhiêu ngày?', [
+    '60 ngày mỗi năm',
+    '15 ngày mỗi năm',
+    '30 ngày mỗi năm',
+    '90 ngày mỗi năm'
+  ], 0, 'Theo tài liệu và Luật Dân quân tự vệ hiện hành, trong thời bình, dân quân thường trực được huấn luyện quân sự, giáo dục chính trị, pháp luật 60 ngày mỗi năm.'],
+  [26, 3, 'Đâu là một trong những biện pháp xây dựng lực lượng dân quân tự vệ vững mạnh?', [
+    'Thường xuyên giáo dục nhiệm vụ; tổ chức đúng pháp luật, rộng khắp; tuyển chọn đúng tiêu chuẩn; huấn luyện, bảo đảm chế độ chính sách',
+    'Tuyển chọn tự do không cần xét tiêu chuẩn chính trị và sức khỏe',
+    'Giảm thời gian huấn luyện hằng năm để tiết kiệm ngân sách',
+    'Chỉ thành lập dân quân tự vệ ở các thành phố lớn'
+  ], 0, 'Giáo dục, quán triệt nhiệm vụ; xây dựng kế hoạch, tổ chức lực lượng đúng luật, rộng khắp; tuyển chọn đúng tiêu chuẩn; huấn luyện, diễn tập; bảo đảm lãnh đạo, chỉ huy, chế độ chính sách và vũ khí trang bị; kiểm tra, sơ kết, tổng kết.'],
+  [27, 3, 'Lực lượng dự bị động viên (DBĐV) bao gồm những thành phần nào?', [
+    'Quân nhân dự bị và phương tiện kỹ thuật dự bị đã được đăng ký, quản lý, sắp xếp vào đơn vị DBĐV',
+    'Toàn bộ thanh niên trong độ tuổi lao động chưa qua khám tuyển',
+    'Lực lượng dân quân thường trực tại các xã biên giới',
+    'Các đơn vị quân đội thường trực đang làm nhiệm vụ sẵn sàng chiến đấu'
+  ], 0, 'Lực lượng dự bị động viên gồm quân nhân dự bị và phương tiện kỹ thuật dự bị đã được đăng ký, quản lý, sắp xếp vào đơn vị dự bị động viên để bổ sung cho lực lượng thường trực của Quân đội nhân dân.'],
+  [28, 3, 'Thành phần của quân nhân dự bị gồm những đối tượng nào?', [
+    'Sĩ quan dự bị, quân nhân chuyên nghiệp dự bị và hạ sĩ quan, binh sĩ dự bị',
+    'Chỉ gồm sĩ quan đã nghỉ hưu trên 65 tuổi',
+    'Gồm dân quân tự vệ biển và công an xã',
+    'Chỉ gồm học sinh, sinh viên đang học môn GDQP&AN'
+  ], 0, 'Quân nhân dự bị gồm: sĩ quan dự bị, quân nhân chuyên nghiệp dự bị và hạ sĩ quan, binh sĩ dự bị.'],
+  [29, 3, 'Vị trí, vai trò của lực lượng dự bị động viên là gì?', [
+    'Góp phần xây dựng tiềm lực quốc phòng, là nguồn bổ sung nhanh chóng cho lực lượng thường trực khi có lệnh động viên',
+    'Là lực lượng thay thế hoàn toàn công an nhân dân trong thời bình',
+    'Chỉ dùng để tham gia các hoạt động văn nghệ, thể thao ở địa phương',
+    'Không có vai trò gì khi xảy ra chiến tranh bảo vệ Tổ quốc'
+  ], 0, 'Là lực lượng quan trọng góp phần xây dựng tiềm lực quốc phòng, nền QPTD và thế trận chiến tranh nhân dân; là nguồn bổ sung nhanh chóng cho lực lượng thường trực khi có lệnh động viên.'],
+  [30, 3, 'Nguyên tắc xây dựng lực lượng dự bị động viên là gì?', [
+    'Đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của Đảng và sự quản lý tập trung, thống nhất của Nhà nước',
+    'Giao toàn quyền cho các doanh nghiệp tư nhân tự quản lý và điều động',
+    'Xây dựng tự phát ở từng địa phương không cần thống nhất số lượng',
+    'Không cần kết hợp với huấn luyện và quản lý trong thời bình'
+  ], 0, 'Đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của Đảng và sự quản lý tập trung, thống nhất của Nhà nước; đủ số lượng, chất lượng cao, có trọng tâm trọng điểm; sẵn sàng động viên.'],
+  [31, 3, 'Nội dung nào sau đây thuộc công tác xây dựng lực lượng dự bị động viên?', [
+    'Tạo nguồn, đăng ký, quản lý quân nhân và phương tiện kỹ thuật dự bị; tổ chức, biên chế; huấn luyện, diễn tập; bảo đảm hậu cần, kỹ thuật',
+    'Chỉ lập danh sách trên giấy mà không cần sắp xếp vào đơn vị',
+    'Giải thể toàn bộ các đơn vị dự bị động viên trong thời bình',
+    'Chỉ quản lý phương tiện kỹ thuật mà không cần quản lý quân nhân'
+  ], 0, 'Tạo nguồn, đăng ký và quản lý quân nhân dự bị, phương tiện kỹ thuật dự bị; tổ chức, biên chế, sắp xếp; huấn luyện, diễn tập, kiểm tra sẵn sàng động viên; bảo đảm hậu cần, kỹ thuật, tài chính và chế độ chính sách.'],
+  [32, 3, 'Biện pháp xây dựng lực lượng dự bị động viên hiệu quả là gì?', [
+    'Tuyên truyền nâng cao trách nhiệm; quản lý tạo nguồn nghiêm túc; đổi mới huấn luyện; phối hợp chặt chẽ giữa địa phương và đơn vị nhận nguồn',
+    'Hạn chế phối hợp giữa địa phương và đơn vị quân đội nhận nguồn',
+    'Không cần kiểm tra, rà soát nguồn dự bị động viên hằng năm',
+    'Cắt bỏ chế độ chính sách đối với quân nhân dự bị khi tập trung huấn luyện'
+  ], 0, 'Tuyên truyền giáo dục; đăng ký, quản lý và tạo nguồn nghiêm túc; đổi mới nâng cao chất lượng huấn luyện; kế hoạch sát thực tế; phối hợp chặt chẽ giữa địa phương, cơ quan, đơn vị nhận nguồn; bảo đảm chính sách và kiểm tra.'],
+
+  // ================= CĐ4 (15 câu) =================
+  [33, 4, 'Theo tài liệu, khái niệm “quốc gia” là gì?', [
+    'Thực thể pháp lý - chính trị gồm lãnh thổ xác định, cộng đồng dân cư ổn định, chính quyền có chủ quyền và khả năng tham gia quan hệ quốc tế',
+    'Một vùng đất rộng lớn không cần có cộng đồng dân cư sinh sống',
+    'Một tổ chức kinh tế hoạt động trên nhiều lãnh thổ khác nhau',
+    'Một liên minh quân sự giữa nhiều nước có chung biên giới'
+  ], 0, 'Quốc gia là thực thể pháp lý - chính trị gồm lãnh thổ xác định, cộng đồng dân cư ổn định, chính quyền có chủ quyền và khả năng tham gia quan hệ quốc tế.'],
+  [34, 4, 'Lãnh thổ quốc gia Việt Nam gồm các thành phần nào?', [
+    'Vùng đất, vùng nước, vùng trời và lòng đất thuộc chủ quyền quốc gia',
+    'Chỉ gồm vùng đất liền và các hòn đảo gần bờ',
+    'Vùng đất liền và vùng không gian vũ trụ bên trên',
+    'Chỉ gồm đất liền, nội thủy và lãnh hải'
+  ], 0, 'Lãnh thổ Việt Nam gồm vùng đất, vùng nước, vùng trời và lòng đất thuộc chủ quyền quốc gia; vùng đất bao gồm đất liền, đảo và quần đảo, trong đó có Hoàng Sa và Trường Sa.'],
+  [35, 4, 'Vùng đất quốc gia Việt Nam bao gồm những gì?', [
+    'Phần đất liền và các đảo, quần đảo thuộc chủ quyền Việt Nam (trong đó có Hoàng Sa và Trường Sa)',
+    'Chỉ phần đất liền nằm trong đường biên giới trên bộ',
+    'Các đảo nằm cách bờ dưới 12 hải lý',
+    'Toàn bộ phần đất liền của bán đảo Đông Dương'
+  ], 0, 'Vùng đất quốc gia Việt Nam là phần đất liền và các đảo, quần đảo thuộc chủ quyền Việt Nam, được giới hạn bởi biên giới quốc gia trên đất liền và biên giới quốc gia trên biển.'],
+  [36, 4, 'Theo Luật Biển Việt Nam, Việt Nam có những vùng biển nào?', [
+    'Nội thủy, lãnh hải, vùng tiếp giáp lãnh hải, vùng đặc quyền kinh tế và thềm lục địa',
+    'Nội thủy, lãnh hải và vùng biển quốc tế',
+    'Vùng ven bờ, vùng đánh cá chung và vùng đặc quyền kinh tế',
+    'Chỉ có nội thủy và lãnh hải rộng 200 hải lý'
+  ], 0, 'Theo Luật Biển Việt Nam: nội thủy, lãnh hải, vùng tiếp giáp lãnh hải, vùng đặc quyền kinh tế và thềm lục địa.'],
+  [37, 4, 'Khái niệm “nội thủy” Việt Nam là gì?', [
+    'Vùng nước tiếp giáp bờ biển, ở phía trong đường cơ sở và là bộ phận lãnh thổ Việt Nam',
+    'Vùng biển rộng 12 hải lý tính từ đường cơ sở ra phía biển',
+    'Vùng biển nằm ngoài lãnh hải có chiều rộng 200 hải lý',
+    'Vùng biển chung giữa Việt Nam và các nước láng giềng'
+  ], 0, 'Nội thủy là vùng nước tiếp giáp bờ biển, ở phía trong đường cơ sở và là bộ phận lãnh thổ Việt Nam.'],
+  [38, 4, 'Chế độ pháp lý của vùng nội thủy Việt Nam như thế nào?', [
+    'Nhà nước Việt Nam thực hiện chủ quyền hoàn toàn, tuyệt đối và đầy đủ như trên lãnh thổ đất liền',
+    'Mọi tàu thuyền nước ngoài đều được tự do đi qua không cần xin phép',
+    'Việt Nam chỉ có quyền đánh bắt cá mà không có quyền kiểm soát an ninh',
+    'Được quản lý theo chế độ vùng biển quốc tế'
+  ], 0, 'Nhà nước Việt Nam thực hiện chủ quyền hoàn toàn, tuyệt đối và đầy đủ đối với nội thủy như trên lãnh thổ đất liền.'],
+  [39, 4, 'Lãnh hải Việt Nam có chiều rộng bao nhiêu hải lý tính từ đường cơ sở ra phía biển?', [
+    '12 hải lý',
+    '24 hải lý',
+    '200 hải lý',
+    '3 hải lý'
+  ], 0, 'Lãnh hải là vùng biển rộng 12 hải lý tính từ đường cơ sở ra phía biển; ranh giới ngoài của lãnh hải là biên giới quốc gia trên biển của Việt Nam.'],
+  [40, 4, 'Vùng đặc quyền kinh tế Việt Nam hợp với lãnh hải thành vùng biển có chiều rộng bao nhiêu tính từ đường cơ sở?', [
+    '200 hải lý',
+    '100 hải lý',
+    '350 hải lý',
+    '24 hải lý'
+  ], 0, 'Vùng đặc quyền kinh tế là vùng biển tiếp liền và nằm ngoài lãnh hải, hợp với lãnh hải thành vùng có chiều rộng 200 hải lý tính từ đường cơ sở.'],
+  [41, 4, 'Vùng trời quốc gia được hiểu là gì?', [
+    'Khoảng không gian bao trùm trên vùng đất và vùng nước thuộc chủ quyền của Việt Nam',
+    'Khoảng không gian chỉ tính trên phần đất liền, không tính trên biển',
+    'Toàn bộ không gian vũ trụ nằm ngoài tầng khí quyển trái đất',
+    'Khoảng không gian chỉ giới hạn ở độ cao dưới 1.000 mét'
+  ], 0, 'Vùng trời quốc gia là khoảng không gian bao trùm trên vùng đất và vùng nước thuộc chủ quyền của Việt Nam.'],
+  [42, 4, 'Chủ quyền lãnh thổ quốc gia là gì?', [
+    'Quyền tối cao, tuyệt đối, hoàn toàn và riêng biệt của quốc gia đối với lãnh thổ và trên lãnh thổ của mình',
+    'Quyền được chia sẻ quản lý lãnh thổ với các tổ chức nước ngoài',
+    'Quyền chỉ áp dụng đối với công dân Việt Nam sống ở nước ngoài',
+    'Quyền tạm thời trong thời gian có chiến tranh'
+  ], 0, 'Chủ quyền lãnh thổ quốc gia là quyền tối cao, tuyệt đối, hoàn toàn và riêng biệt của quốc gia đối với lãnh thổ và trên lãnh thổ của mình.'],
+  [43, 4, 'Biên giới quốc gia Việt Nam là gì?', [
+    'Đường và mặt thẳng đứng theo đường đó để xác định giới hạn lãnh thổ đất liền, đảo, quần đảo, vùng biển, lòng đất và vùng trời của Việt Nam',
+    'Chỉ là đường kẻ trên bản đồ giấy giữa hai tỉnh giáp nhau',
+    'Là ranh giới hành chính phân chia giữa các huyện ven biển',
+    'Chỉ là đường phân giới trên đất liền, không có biên giới trên biển'
+  ], 0, 'Biên giới quốc gia là đường và mặt thẳng đứng theo đường đó để xác định giới hạn lãnh thổ đất liền, đảo, quần đảo, vùng biển, lòng đất và vùng trời của Việt Nam.'],
+  [44, 4, 'Trên đất liền, Việt Nam tiếp giáp với những quốc gia nào?', [
+    'Trung Quốc, Lào và Campuchia',
+    'Trung Quốc, Thái Lan và Lào',
+    'Lào, Campuchia và Myanmar',
+    'Trung Quốc, Campuchia và Malaysia'
+  ], 0, 'Trên đất liền Việt Nam tiếp giáp với 3 quốc gia: Trung Quốc, Lào và Campuchia.'],
+  [45, 4, 'Biên giới quốc gia trên biển của Việt Nam là gì?', [
+    'Ranh giới phía ngoài lãnh hải của đất liền, lãnh hải của đảo và lãnh hải của quần đảo Việt Nam',
+    'Đường bờ biển nơi sóng đánh vào đất liền lúc thủy triều xuống thấp nhất',
+    'Ranh giới phía ngoài của vùng đặc quyền kinh tế 200 hải lý',
+    'Đường nối các cảng biển lớn của Việt Nam'
+  ], 0, 'Là ranh giới phía ngoài lãnh hải của đất liền, lãnh hải của đảo và lãnh hải của quần đảo Việt Nam, được xác định theo Luật Biển Việt Nam và điều ước quốc tế liên quan.'],
+  [46, 4, 'Khu vực biên giới trên đất liền của Việt Nam được xác định như thế nào?', [
+    'Gồm xã, phường, thị trấn có một phần địa giới hành chính trùng với biên giới quốc gia trên đất liền',
+    'Gồm toàn bộ các tỉnh có đường biên giới với nước láng giềng',
+    'Chỉ gồm dải đất rộng 100 mét tính từ cột mốc biên giới',
+    'Gồm các huyện cách biên giới dưới 50 km'
+  ], 0, 'Khu vực biên giới đất liền gồm xã, phường, thị trấn có một phần địa giới hành chính trùng với biên giới quốc gia trên đất liền.'],
+  [47, 4, 'Quan điểm của Đảng, Nhà nước ta về giải quyết tranh chấp chủ quyền, biên giới, biển đảo là gì?', [
+    'Giải quyết bằng biện pháp hòa bình trên cơ sở luật pháp quốc tế, đồng thời kiên quyết, kiên trì bảo vệ lợi ích quốc gia - dân tộc',
+    'Luôn sử dụng biện pháp vũ lực để giải quyết nhanh mọi tranh chấp',
+    'Nhượng bộ lãnh thổ để đổi lấy các hợp đồng kinh tế ngắn hạn',
+    'Chỉ giao cho lực lượng biên phòng tự xử lý không cần đối ngoại'
+  ], 0, 'Xây dựng, bảo vệ chủ quyền là nhiệm vụ thiêng liêng của toàn Đảng, toàn dân, toàn quân; kết hợp KT-XH với QP-AN và đối ngoại; giải quyết tranh chấp bằng biện pháp hòa bình trên cơ sở luật pháp quốc tế, kiên quyết, kiên trì bảo vệ lợi ích quốc gia.'],
+
+  // ================= CĐ5 (14 câu) =================
+  [48, 5, 'Yếu tố tích cực trong quan hệ giữa các dân tộc trên thế giới hiện nay là gì?', [
+    'Các dân tộc xích lại gần nhau, tăng cường giao lưu, hợp tác bình đẳng, tôn trọng độc lập, chủ quyền và bản sắc',
+    'Chủ nghĩa dân tộc cực đoan ngày càng lan rộng và được khuyến khích',
+    'Các nước lớn đồng hóa hoàn toàn bản sắc văn hóa các dân tộc nhỏ',
+    'Các dân tộc đóng cửa, cắt đứt giao lưu văn hóa và kinh tế'
+  ], 0, 'Xu hướng tích cực là các dân tộc xích lại gần nhau, tăng cường giao lưu, hợp tác bình đẳng, tôn trọng độc lập, chủ quyền và bản sắc; cùng đấu tranh chống áp bức dân tộc, kỳ thị.'],
+  [49, 5, 'Theo quan điểm của chủ nghĩa Mác - Lênin, vấn đề dân tộc gắn liền với yếu tố nào?', [
+    'Gắn với quan hệ giai cấp và cách mạng xã hội; đoàn kết công nhân và nhân dân lao động các dân tộc',
+    'Tách rời hoàn toàn khỏi đời sống chính trị và kinh tế xã hội',
+    'Chỉ là vấn đề về ngôn ngữ và phong tục tập quán',
+    'Là mâu thuẫn tự nhiên không thể giải quyết giữa các quốc gia'
+  ], 0, 'Vấn đề dân tộc gắn với quan hệ giai cấp và cách mạng xã hội; dân tộc có quyền tự quyết, bình đẳng; đoàn kết giai cấp công nhân và nhân dân lao động các dân tộc là cơ sở giải phóng dân tộc và giai cấp.'],
+  [50, 5, 'Ba nguyên tắc giải quyết vấn đề dân tộc theo quan điểm của chủ nghĩa Mác - Lênin là gì?', [
+    'Các dân tộc hoàn toàn bình đẳng; các dân tộc có quyền tự quyết; liên hiệp công nhân tất cả các dân tộc',
+    'Đồng hóa dân tộc nhỏ; tách biệt kinh tế; giữ quyền thống trị cho dân tộc lớn',
+    'Tự do tuyệt đối; xóa bỏ bản sắc riêng; chỉ hợp tác quân sự',
+    'Bình đẳng hình thức; phụ thuộc bên ngoài; cạnh tranh lẫn nhau'
+  ], 0, 'Ba nguyên tắc: các dân tộc hoàn toàn bình đẳng; các dân tộc có quyền tự quyết; liên hiệp công nhân tất cả các dân tộc.'],
+  [51, 5, 'Tư tưởng Hồ Chí Minh về vấn đề dân tộc và giải quyết vấn đề dân tộc nhấn mạnh điều gì?', [
+    'Độc lập, tự do là quyền thiêng liêng của mọi dân tộc; kết hợp độc lập dân tộc với CNXH; các dân tộc bình đẳng, đoàn kết, giúp nhau cùng tiến bộ',
+    'Giải phóng dân tộc phải hoàn toàn trông chờ vào sự giúp đỡ từ bên ngoài',
+    'Chỉ cần phát triển kinh tế ở các vùng đô thị lớn',
+    'Tách rời vấn đề dân tộc khỏi con đường xã hội chủ nghĩa'
+  ], 0, 'Độc lập, tự do là quyền thiêng liêng của mọi dân tộc; kết hợp độc lập dân tộc với chủ nghĩa xã hội; các dân tộc bình đẳng, đoàn kết, tôn trọng và giúp nhau cùng tiến bộ.'],
+  [52, 5, 'Việt Nam là quốc gia thống nhất gồm bao nhiêu dân tộc?', [
+    '54 dân tộc',
+    '52 dân tộc',
+    '56 dân tộc',
+    '50 dân tộc'
+  ], 0, 'Việt Nam là quốc gia thống nhất gồm 54 dân tộc; dân tộc Kinh chiếm đa số, các dân tộc thiểu số cư trú xen kẽ, tập trung chủ yếu ở vùng chiến lược, biên giới, miền núi.'],
+  [53, 5, 'Đặc điểm nổi bật về phân bố cư trú và trình độ phát triển của các dân tộc ở nước ta là gì?', [
+    'Cư trú xen kẽ nhưng có vùng tập trung ở địa bàn chiến lược, biên giới, miền núi; trình độ phát triển KT-XH không đều; có bản sắc văn hóa phong phú',
+    'Mỗi dân tộc sống hoàn toàn biệt lập ở một tỉnh riêng biệt',
+    'Trình độ phát triển kinh tế - xã hội hoàn toàn đồng đều giữa mọi vùng miền',
+    'Các dân tộc thiểu số chỉ sống tập trung ở các đồng bằng ven biển'
+  ], 0, 'Các dân tộc nước ta vừa cư trú xen kẽ vừa có vùng tập trung; có truyền thống đoàn kết; chênh lệch về dân số và trình độ phát triển; mỗi dân tộc có bản sắc riêng, thống nhất trong đa dạng.'],
+  [54, 5, 'Nguồn gốc hình thành của tôn giáo gồm những nguồn gốc nào?', [
+    'Nguồn gốc kinh tế - xã hội, nguồn gốc nhận thức và nguồn gốc tâm lý',
+    'Nguồn gốc địa lý, nguồn gốc khí hậu và nguồn gốc sinh học',
+    'Chỉ do một cá nhân tự nghĩ ra để giải trí',
+    'Do sự phát triển quá mức của khoa học công nghệ hiện đại'
+  ], 0, 'Gồm nguồn gốc kinh tế - xã hội, nguồn gốc nhận thức và nguồn gốc tâm lý.'],
+  [55, 5, 'Tính chất cơ bản của tôn giáo là gì?', [
+    'Tính lịch sử, tính quần chúng và tính chính trị',
+    'Tính vĩnh cửu, tính cá nhân và tính khoa học',
+    'Tính bất biến, tính bí mật và tính thương mại',
+    'Chỉ duy nhất tính tâm linh, không có tính quần chúng'
+  ], 0, 'Tôn giáo có tính lịch sử, tính quần chúng và tính chính trị; trong từng điều kiện còn thể hiện tính dân tộc và tính quốc tế.'],
+  [56, 5, 'Quan điểm của chủ nghĩa Mác - Lênin về giải quyết vấn đề tôn giáo nhấn mạnh việc gì?', [
+    'Tôn trọng quyền tự do tín ngưỡng và không tín ngưỡng; đoàn kết người có đạo và không có đạo; phân biệt mặt tư tưởng với mặt chính trị',
+    'Cấm hoàn toàn mọi hoạt động tín ngưỡng, tôn giáo trong xã hội',
+    'Thả nổi để các thế lực xấu tự do lợi dụng tôn giáo chống phá',
+    'Chỉ bảo đảm quyền lợi cho người không theo tôn giáo'
+  ], 0, 'Tôn trọng, bảo đảm quyền tự do tín ngưỡng và không tín ngưỡng; khắc phục dần ảnh hưởng tiêu cực gắn với cải tạo xã hội; đoàn kết người có đạo và không có đạo; phân biệt mặt tư tưởng với mặt chính trị.'],
+  [57, 5, 'Theo tài liệu môn học, các tôn giáo lớn hiện nay ở Việt Nam gồm những tôn giáo nào?', [
+    'Phật giáo, Công giáo, Tin Lành, Cao Đài, Phật giáo Hòa Hảo và Hồi giáo',
+    'Chỉ có Phật giáo và Công giáo',
+    'Chỉ có Phật giáo, Tin Lành và Ấn Độ giáo',
+    'Không có tôn giáo nào được Nhà nước công nhận'
+  ], 0, 'Theo tài liệu môn học: Phật giáo, Công giáo, Tin Lành, Cao Đài, Phật giáo Hòa Hảo và Hồi giáo là các tôn giáo lớn; nhiều tổ chức tôn giáo khác cũng đã được Nhà nước công nhận.'],
+  [58, 5, 'Quan điểm nhất quán về dân tộc của Đảng và Nhà nước ta là gì?', [
+    'Bình đẳng, đoàn kết, tôn trọng và giúp nhau cùng phát triển; nghiêm cấm kỳ thị, chia rẽ',
+    'Ưu tiên duy nhất cho dân tộc chiếm đa số ở các đô thị',
+    'Để các dân tộc thiểu số tự phát triển không cần chính sách hỗ trợ',
+    'Xóa bỏ tiếng nói và chữ viết của các dân tộc thiểu số'
+  ], 0, 'Bình đẳng, đoàn kết, tôn trọng và giúp nhau cùng phát triển; bảo đảm quyền, lợi ích hợp pháp của các dân tộc; nghiêm cấm kỳ thị, chia rẽ; ưu tiên phát triển toàn diện vùng dân tộc thiểu số.'],
+  [59, 5, 'Nội dung cốt lõi của công tác tôn giáo ở Việt Nam là gì?', [
+    'Công tác vận động quần chúng',
+    'Công tác kiểm tra thuế và tài chính của cơ sở tôn giáo',
+    'Công tác xây dựng cơ sở thờ tự mới ở mọi địa phương',
+    'Công tác hạn chế sinh hoạt tín ngưỡng của người dân'
+  ], 0, 'Cốt lõi của công tác tôn giáo là công tác vận động quần chúng; mục tiêu là đoàn kết đồng bào có đạo và không có đạo trong khối đại đoàn kết toàn dân tộc.'],
+  [60, 5, 'Trách nhiệm làm tốt công tác tôn giáo thuộc về ai?', [
+    'Là trách nhiệm của cả hệ thống chính trị do Đảng lãnh đạo, chính quyền quản lý, Mặt trận và đoàn thể vận động cùng mọi công dân',
+    'Chỉ là trách nhiệm của riêng các chức sắc, chức việc tôn giáo',
+    'Chỉ là trách nhiệm của Bộ Nội vụ và cơ quan Công an',
+    'Chỉ là trách nhiệm của người dân sống ở vùng có đồng bào có đạo'
+  ], 0, 'Là trách nhiệm của cả hệ thống chính trị do Đảng lãnh đạo; chính quyền thực hiện quản lý nhà nước, Mặt trận Tổ quốc và các đoàn thể vận động quần chúng; chức sắc, tín đồ và mọi công dân chấp hành pháp luật.'],
+  [61, 5, 'Giải pháp nâng cao nhận thức về khối đại đoàn kết toàn dân tộc là gì?', [
+    'Tăng cường giáo dục chủ trương, pháp luật; nâng cao đời sống; tôn trọng bản sắc; phát huy người có uy tín; đấu tranh với luận điệu chia rẽ',
+    'Chỉ tuyên truyền trên loa phát thanh mà không quan tâm nâng cao đời sống',
+    'Tránh nhắc đến các vấn đề dân tộc, tôn giáo trong nhà trường',
+    'Xử lý hành chính mọi mâu thuẫn mà không cần giải thích, vận động'
+  ], 0, 'Tăng cường giáo dục chủ trương, pháp luật; nâng cao đời sống và bảo đảm quyền bình đẳng; tôn trọng bản sắc; thực hiện tốt chính sách dân tộc, tôn giáo; phát huy người có uy tín; đấu tranh với luận điệu chia rẽ.'],
+
+  // ================= CĐ6 (15 câu) =================
+  [62, 6, 'Theo Bộ luật Hình sự, khái niệm “tội phạm” là gì?', [
+    'Hành vi nguy hiểm cho xã hội được quy định trong BLHS, do người có năng lực TNHS hoặc pháp nhân thương mại thực hiện cố ý hoặc vô ý và phải bị xử lý hình sự',
+    'Mọi hành vi vi phạm nội quy trường học hoặc quy tắc giao tiếp hàng ngày',
+    'Chỉ những hành vi trộm cắp tài sản có giá trị lớn mới gọi là tội phạm',
+    'Hành vi sai phạm hành chính chỉ bị phạt tiền tại phường, xã'
+  ], 0, 'Theo Bộ luật Hình sự, tội phạm là hành vi nguy hiểm cho xã hội được quy định trong BLHS, do người có năng lực trách nhiệm hình sự hoặc pháp nhân thương mại thực hiện một cách cố ý hoặc vô ý, phải bị xử lý hình sự.'],
+  [63, 6, 'Khái niệm “phòng ngừa tội phạm” là hoạt động như thế nào?', [
+    'Hoạt động của cơ quan nhà nước, tổ chức xã hội và công dân bằng nhiều biện pháp nhằm khắc phục, loại trừ nguyên nhân, điều kiện phát sinh tội phạm',
+    'Chỉ là việc bắt giữ và giam cầm người đã phạm tội sau khi vụ án xảy ra',
+    'Là nhiệm vụ riêng biệt của tòa án nhân dân tối cao',
+    'Là việc cho tiền người có nguy cơ phạm tội để họ không vi phạm'
+  ], 0, 'Phòng ngừa tội phạm là hoạt động của cơ quan nhà nước, tổ chức xã hội và công dân nhằm khắc phục, hạn chế, loại trừ nguyên nhân, điều kiện phát sinh tội phạm; ngăn chặn và xử lý, giáo dục người phạm tội.'],
+  [64, 6, 'Phòng ngừa tội phạm có ý nghĩa như thế nào trong đấu tranh chống tội phạm?', [
+    'Là phương hướng cơ bản, có ý nghĩa chiến lược và nhân đạo, chủ động ngăn thiệt hại và giữ gìn an ninh trật tự',
+    'Chỉ mang tính chất phụ trợ, không quan trọng bằng việc xét xử',
+    'Chỉ áp dụng cho tội phạm ở lứa tuổi vị thành niên',
+    'Làm tốn kém ngân sách mà không giảm được tội phạm'
+  ], 0, 'Là phương hướng cơ bản, có ý nghĩa chiến lược và nhân đạo; chủ động ngăn thiệt hại, giảm tội phạm, giữ gìn an ninh trật tự, bảo vệ quyền và lợi ích hợp pháp.'],
+  [65, 6, 'Mục đích của phòng ngừa tội phạm là gì?', [
+    'Khắc phục, hạn chế, loại trừ nguyên nhân điều kiện của tội phạm; ngăn chặn, xử lý kịp thời; giáo dục, cải tạo và phòng ngừa tái phạm',
+    'Tăng số lượng vụ án được đưa ra xét xử hằng năm',
+    'Trừng phạt thật nặng mà không cần giáo dục cải tạo người phạm tội',
+    'Chỉ nhằm giữ gìn trật tự tại các khu công nghiệp lớn'
+  ], 0, 'Khắc phục, hạn chế và tiến tới loại trừ nguyên nhân, điều kiện của tội phạm; ngăn chặn, phát hiện, xử lý kịp thời hành vi phạm tội; giáo dục, cải tạo và phòng ngừa tái phạm.'],
+  [66, 6, 'Tài liệu nêu 9 nhóm nguyên nhân, điều kiện của tình trạng phạm tội. Nhóm thứ nhất là gì?', [
+    'Mặt trái của kinh tế thị trường (lối sống hưởng thụ, xuống cấp đạo đức, phân hóa giàu nghèo...)',
+    'Hệ thống pháp luật chưa hoàn thiện',
+    'Sự phát triển của công nghệ thông tin và mạng xã hội',
+    'Thiên tai và biến đổi khí hậu kéo dài'
+  ], 0, 'Nhóm thứ nhất là mặt trái của kinh tế thị trường: hình thành lối sống hưởng thụ, làm xuống cấp đạo đức, văn hóa; thúc đẩy phân hóa giàu nghèo, nảy sinh làm giàu bất chính.'],
+  [67, 6, 'Trong 9 nhóm nguyên nhân, điều kiện của tình trạng phạm tội, nhóm thứ 6 đề cập đến điều gì?', [
+    'Hệ thống pháp luật chưa hoàn thiện, thực thi có lúc kém hiệu quả, một số chính sách chậm đổi mới tạo sơ hở',
+    'Sự thiếu hụt lực lượng công an ở các xã vùng sâu',
+    'Do người dân không có thói quen đọc báo giấy',
+    'Mặt trái của nền kinh tế thị trường'
+  ], 0, 'Nhóm thứ sáu là hệ thống pháp luật chưa hoàn thiện, thực thi có lúc kém hiệu quả, một số chính sách kinh tế - xã hội chậm đổi mới, tạo sơ hở để đối tượng lợi dụng phạm tội.'],
+  [68, 6, 'Chủ thể trong hoạt động phòng, chống tội phạm gồm những ai?', [
+    'Đảng, Quốc hội, Chính phủ, HĐND, UBND các cấp, cơ quan bảo vệ pháp luật, tổ chức, đoàn thể, gia đình và mọi công dân',
+    'Chỉ riêng lực lượng Cảnh sát điều tra thuộc Bộ Công an',
+    'Chỉ gồm Viện kiểm sát và Tòa án nhân dân các cấp',
+    'Chỉ gồm cán bộ lãnh đạo trong các cơ quan nhà nước'
+  ], 0, 'Gồm Đảng, Quốc hội, Chính phủ, HĐND và UBND các cấp; các cơ quan bảo vệ pháp luật; cơ quan, tổ chức, đoàn thể, cơ sở giáo dục, gia đình và mọi công dân.'],
+  [69, 6, 'Chức năng của Quốc hội trong công tác đấu tranh phòng, chống tội phạm là gì?', [
+    'Ban hành, sửa đổi pháp luật; quyết định chính sách, chương trình quốc gia; giám sát tối cao và quyết định ngân sách',
+    'Trực tiếp bắt giữ và lấy lời khai các đối tượng phạm tội tại hiện trường',
+    'Trực tiếp tuần tra giữ gìn an ninh trật tự trên đường phố ban đêm',
+    'Xét xử sơ thẩm các vụ án hình sự tại các quận, huyện'
+  ], 0, 'Ban hành, sửa đổi pháp luật; quyết định chính sách, chương trình quốc gia; giám sát tối cao việc tuân thủ pháp luật và quyết định ngân sách liên quan.'],
+  [70, 6, 'Chức năng của Chính phủ trong công tác phòng, chống tội phạm là gì?', [
+    'Thống nhất quản lý, chỉ đạo, tổ chức thực hiện chiến lược, chương trình và phối hợp liên ngành',
+    'Ban hành Bộ luật Hình sự và giám sát tối cao đối với Quốc hội',
+    'Chỉ quản lý tội phạm ở khu vực thủ đô Hà Nội',
+    'Không tham gia vào công tác phòng ngừa tội phạm'
+  ], 0, 'Chính phủ thống nhất quản lý, chỉ đạo, tổ chức thực hiện chiến lược, chương trình và phối hợp liên ngành; UBND các cấp cụ thể hóa và tổ chức thực hiện tại địa phương.'],
+  [71, 6, 'Các cơ quan bảo vệ pháp luật chủ yếu ở nước ta gồm những cơ quan nào?', [
+    'Công an, Viện kiểm sát, Tòa án và cơ quan thi hành án',
+    'Ngân hàng Nhà nước, Kho bạc và Tổng cục Thuế',
+    'Bộ Giáo dục, Bộ Y tế và Bộ Lao động - Thương binh và Xã hội',
+    'Các hiệp hội doanh nghiệp và tổ chức từ thiện xã hội'
+  ], 0, 'Các cơ quan bảo vệ pháp luật chủ yếu gồm Công an, Viện kiểm sát, Tòa án, cơ quan thi hành án (và cơ quan điều tra trong Quân đội, cơ quan được giao một số hoạt động điều tra).'],
+  [72, 6, 'Trách nhiệm của công dân trong công tác phòng, chống tội phạm là gì?', [
+    'Chấp hành pháp luật; không bao che tội phạm; giáo dục gia đình; phát hiện, tố giác; tham gia phong trào bảo vệ ANTQ',
+    'Im lặng và tránh xa khi phát hiện hành vi phạm tội để an toàn cho bản thân',
+    'Tự ý bắt giữ và tra tấn nghi phạm mà không báo cho cơ quan chức năng',
+    'Chỉ tố giác tội phạm khi có tiền thưởng từ cơ quan nhà nước'
+  ], 0, 'Chấp hành pháp luật; không tham gia, bao che; chủ động phòng ngừa, giáo dục gia đình; phát hiện, tố giác, cung cấp tin; tham gia phong trào bảo vệ ANTQ; hỗ trợ người chấp hành xong án tái hòa nhập.'],
+  [73, 6, 'Mục đích của công tác phòng, chống tệ nạn xã hội là gì?', [
+    'Ngăn chặn, hạn chế, loại trừ tệ nạn; bảo vệ sức khỏe, đạo đức, hạnh phúc gia đình và trật tự an toàn xã hội',
+    'Hợp pháp hóa một số tệ nạn để tăng thu ngân sách nhà nước',
+    'Chỉ xử lý người nghiện mà bỏ qua người tổ chức, buôn bán',
+    'Đẩy toàn bộ người mắc tệ nạn ra khỏi cộng đồng xã hội'
+  ], 0, 'Ngăn chặn, hạn chế và từng bước loại trừ tệ nạn xã hội; loại bỏ nguyên nhân, điều kiện phát sinh; bảo vệ sức khỏe, đạo đức, hạnh phúc gia đình, trật tự an toàn xã hội.'],
+  [74, 6, 'Đặc điểm nào sau đây phản ánh đúng bản chất của tệ nạn xã hội?', [
+    'Là hiện tượng xã hội tiêu cực, phổ biến, có tính lây lan; lệch chuẩn đạo đức hoặc pháp luật; gây hậu quả cho cá nhân, gia đình, xã hội',
+    'Là hiện tượng tích cực góp phần thúc đẩy giao lưu văn hóa',
+    'Chỉ xảy ra ở các nước nghèo, không tồn tại ở các đô thị phát triển',
+    'Không có khả năng lây lan sang những người xung quanh'
+  ], 0, 'Là hiện tượng xã hội tiêu cực, phổ biến, có tính lây lan; thể hiện bằng hành vi lệch chuẩn, vi phạm đạo đức hoặc pháp luật; gây hậu quả nghiêm trọng và dễ bị đối tượng xấu lợi dụng.'],
+  [75, 6, 'Tệ nạn xã hội có mối quan hệ như thế nào với tội phạm hình sự?', [
+    'Tệ nạn xã hội là môi trường, điều kiện phát sinh tội phạm; tội phạm lại tổ chức, bảo kê mở rộng tệ nạn, tác động thúc đẩy lẫn nhau',
+    'Hoàn toàn độc lập, không có bất kỳ mối liên hệ nào với nhau',
+    'Tệ nạn xã hội giúp làm giảm bớt tỷ lệ tội phạm hình sự',
+    'Tội phạm hình sự chỉ xảy ra khi không còn tệ nạn xã hội'
+  ], 0, 'Tệ nạn xã hội là môi trường và điều kiện phát sinh tội phạm; nhiều hành vi tệ nạn đồng thời cấu thành tội phạm. Tội phạm lại tổ chức, bảo kê, mở rộng tệ nạn.'],
+  [76, 6, 'Chủ trương, quan điểm pháp luật về phòng, chống tệ nạn xã hội ở nước ta là gì?', [
+    'Là nhiệm vụ của toàn xã hội; kết hợp phòng ngừa với đấu tranh xử lý, lấy phòng ngừa và giáo dục là cơ bản',
+    'Chỉ tập trung xử phạt nặng bằng tiền, không cần chữa trị hay giáo dục',
+    'Giao khoán hoàn toàn cho ngành y tế quản lý',
+    'Không cần xử lý người tổ chức, lôi kéo nếu họ là người quen biết'
+  ], 0, 'Phòng, chống tệ nạn là nhiệm vụ của toàn xã hội; lấy phòng ngừa và giáo dục là cơ bản; xử lý nghiêm người tổ chức, cưỡng ép, lôi kéo, đồng thời chữa trị, giáo dục, hỗ trợ người mắc tệ nạn.'],
+
+  // ================= CĐ7 (11 câu) =================
+  [77, 7, 'Bảo vệ an ninh chính trị, kinh tế, văn hóa, tư tưởng có vị trí như thế nào?', [
+    'Là bộ phận đặc biệt quan trọng của sự nghiệp bảo vệ an ninh quốc gia và bảo vệ Tổ quốc',
+    'Là nhiệm vụ thứ yếu so với phát triển du lịch và giải trí',
+    'Chỉ quan trọng trong thời kỳ đất nước có chiến tranh xâm lược',
+    'Chỉ là nhiệm vụ riêng của các cơ quan báo chí và xuất bản'
+  ], 0, 'Là bộ phận đặc biệt quan trọng của sự nghiệp bảo vệ an ninh quốc gia và bảo vệ Tổ quốc; trực tiếp giữ vững sự lãnh đạo của Đảng, hiệu lực quản lý của Nhà nước, ổn định KT-XH, tư tưởng và văn hóa.'],
+  [78, 7, 'Theo quan điểm chỉ đạo của Đảng, bảo vệ an ninh chính trị, kinh tế, văn hóa, tư tưởng do ai làm nòng cốt?', [
+    'Lực lượng Công an nhân dân và Quân đội nhân dân làm nòng cốt',
+    'Các doanh nghiệp nhà nước và ngân hàng làm nòng cốt',
+    'Các trường đại học và viện nghiên cứu làm nòng cốt',
+    'Chỉ duy nhất lực lượng dân quân tự vệ xã làm nòng cốt'
+  ], 0, 'Là nhiệm vụ trọng yếu, thường xuyên của toàn Đảng, toàn dân, toàn quân; đặt dưới sự lãnh đạo của Đảng, quản lý của Nhà nước, với lực lượng công an và quân đội làm nòng cốt.'],
+  [79, 7, 'Đâu là thành tựu nổi bật của đất nước ta qua hơn 35 năm đổi mới?', [
+    'Giữ vững ổn định chính trị, chủ quyền; kinh tế tăng trưởng, đời sống cải thiện; QP-AN củng cố; vị thế quốc tế mở rộng',
+    'Chỉ phát triển về nông nghiệp, không có tiến bộ về đối ngoại',
+    'Đất nước bị cô lập hoàn toàn với các tổ chức quốc tế',
+    'Nền kinh tế bị đình trệ và giảm sút liên tục qua các năm'
+  ], 0, 'Đất nước giữ vững ổn định chính trị, độc lập và chủ quyền; kinh tế tăng trưởng; đời sống nhân dân cải thiện; quốc phòng, an ninh được củng cố; đối ngoại, hội nhập và vị thế quốc tế mở rộng.'],
+  [80, 7, 'Theo quan điểm của Đảng, củng cố quốc phòng, giữ vững an ninh quốc gia do ai tiến hành?', [
+    'Do toàn Đảng, toàn dân, toàn quân và cả hệ thống chính trị tiến hành dưới sự lãnh đạo tuyệt đối của Đảng',
+    'Chỉ do Bộ Quốc phòng và Bộ Công an tự tiến hành',
+    'Chỉ do thanh niên trong độ tuổi nghĩa vụ quân sự thực hiện',
+    'Do các tổ chức quốc tế bảo trợ và thực hiện thay'
+  ], 0, 'Củng cố quốc phòng, giữ vững an ninh quốc gia là nhiệm vụ trọng yếu, thường xuyên; do toàn Đảng, toàn dân, toàn quân và cả hệ thống chính trị tiến hành.'],
+  [81, 7, 'Nội dung bảo vệ an ninh kinh tế bao gồm những lĩnh vực trọng yếu nào?', [
+    'Bảo vệ nền kinh tế, an ninh tài chính, tiền tệ, năng lượng, lương thực và các ngành, lĩnh vực trọng yếu',
+    'Chỉ bảo vệ các cửa hàng bán lẻ tại trung tâm thành phố',
+    'Chỉ bảo vệ hoạt động xuất khẩu nông sản sang nước ngoài',
+    'Không liên quan đến an ninh năng lượng và tiền tệ'
+  ], 0, 'Bảo vệ chế độ, Đảng, Nhà nước; bảo vệ nền kinh tế, an ninh tài chính, tiền tệ, năng lượng, lương thực và các ngành, lĩnh vực trọng yếu; bảo vệ nền tảng tư tưởng, văn hóa, bí mật nhà nước.'],
+  [82, 7, 'Nội dung nào sau đây thuộc bảo vệ an ninh tư tưởng?', [
+    'Bảo vệ chủ nghĩa Mác - Lênin, tư tưởng HCM, đường lối của Đảng; đấu tranh phản bác quan điểm sai trái, thông tin xấu độc',
+    'Ngăn cấm mọi hình thức tranh luận học thuật trong nhà trường',
+    'Bỏ mặc các thông tin bịa đặt, xuyên tạc trên mạng xã hội',
+    'Chỉ bảo vệ cơ sở vật chất của các đài truyền hình'
+  ], 0, 'Bảo vệ chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh, đường lối của Đảng; giữ vững niềm tin; đấu tranh phản bác quan điểm sai trái, thông tin xấu độc; ngăn suy thoái, “tự diễn biến”, “tự chuyển hóa”.'],
+  [83, 7, 'Sức mạnh bảo vệ Tổ quốc theo quan điểm của Đảng ta lấy yếu tố nào làm quyết định?', [
+    'Lấy nội lực là quyết định, lực lượng vũ trang nhân dân làm nòng cốt',
+    'Lấy viện trợ và vũ khí từ nước ngoài là yếu tố quyết định duy nhất',
+    'Lấy quy mô dân số đông là yếu tố duy nhất quyết định',
+    'Chỉ dựa vào lợi thế địa lý hiểm trở'
+  ], 0, 'Sức mạnh bảo vệ Tổ quốc là sức mạnh tổng hợp của khối đại đoàn kết toàn dân tộc, cả hệ thống chính trị, kết hợp sức mạnh dân tộc với thời đại; lấy nội lực là quyết định, LLVT nhân dân làm nòng cốt.'],
+  [84, 7, 'Sức mạnh bảo vệ Tổ quốc là sự kết hợp của những yếu tố nào?', [
+    'Chính trị, kinh tế, văn hóa, xã hội, QP-AN, đối ngoại; vật chất với tinh thần; lực lượng, thế trận và tiềm lực; dân tộc với thời đại',
+    'Chỉ kết hợp giữa quân số đông và ngân sách quốc phòng lớn',
+    'Chỉ dựa vào sức mạnh tinh thần mà không cần tiềm lực kinh tế',
+    'Chỉ kết hợp giữa ngoại giao và thương mại quốc tế'
+  ], 0, 'Kết hợp sức mạnh chính trị, kinh tế, văn hóa, xã hội, quốc phòng, an ninh và đối ngoại; vật chất với tinh thần; lực lượng, thế trận và tiềm lực; sức mạnh dân tộc với sức mạnh thời đại.'],
+  [85, 7, 'Nhiệm vụ chung trong bảo vệ an ninh chính trị, kinh tế, văn hóa, tư tưởng là gì?', [
+    'Chủ động nắm, dự báo tình hình; bảo vệ Đảng, Nhà nước, kinh tế, nền tảng tư tưởng; phòng ngừa, đấu tranh với âm mưu xâm phạm an ninh',
+    'Chờ đến khi xảy ra sự cố nghiêm trọng mới bắt đầu tìm hiểu tình hình',
+    'Chỉ bảo vệ an ninh chính trị, không cần bảo vệ an ninh kinh tế',
+    'Thu hẹp các hoạt động đối ngoại để tránh bị xâm nhập'
+  ], 0, 'Chủ động nắm, dự báo tình hình; bảo vệ Đảng, Nhà nước, chế độ, nền kinh tế, nền tảng tư tưởng, văn hóa; phòng ngừa, phát hiện, đấu tranh với âm mưu, hoạt động xâm phạm an ninh.'],
+  [86, 7, 'Tài liệu xác định 4 giải pháp cơ bản bảo vệ ANCT, KT, VH-TT. Giải pháp thứ 1 là gì?', [
+    'Tăng cường lãnh đạo của Đảng, quản lý của Nhà nước',
+    'Chỉ tăng cường hợp tác quân sự với các nước phương Tây',
+    'Cắt giảm vai trò quản lý của Nhà nước trong lĩnh vực văn hóa',
+    'Mở rộng tự do thông tin không cần kiểm duyệt'
+  ], 0, 'Giải pháp 1: tăng cường lãnh đạo của Đảng, quản lý của Nhà nước. Giải pháp 3: xây dựng lực lượng, thế trận QPTD và ANND vững chắc. Giải pháp 4: chủ động hợp tác, đấu tranh đối ngoại và phát huy sức mạnh tổng hợp.'],
+  [87, 7, 'Tài liệu xác định có mấy nhóm nhiệm vụ bảo vệ an ninh chính trị, kinh tế, văn hóa, tư tưởng?', [
+    '3 nhóm nhiệm vụ (bảo vệ ANCT; bảo vệ ANKT; bảo vệ an ninh văn hóa, tư tưởng)',
+    '2 nhóm nhiệm vụ',
+    '5 nhóm nhiệm vụ',
+    '6 nhóm nhiệm vụ'
+  ], 0, 'Tài liệu xác định 3 nhóm nhiệm vụ: (1) bảo vệ an ninh chính trị; (2) bảo vệ an ninh kinh tế; (3) bảo vệ an ninh văn hóa, tư tưởng.'],
+
+  // ================= CĐ8 (14 câu) =================
+  [88, 8, 'Mục đích của chiến tranh nhân dân bảo vệ Tổ quốc Việt Nam XHCN là gì?', [
+    'Bảo vệ vững chắc độc lập, chủ quyền, thống nhất, toàn vẹn lãnh thổ; bảo vệ Đảng, Nhà nước, nhân dân và chế độ XHCN',
+    'Mở rộng lãnh thổ sang các nước láng giềng trong khu vực',
+    'Chứng minh sức mạnh vũ khí công nghệ cao với thế giới',
+    'Giải quyết các tranh chấp thương mại quốc tế bằng vũ lực'
+  ], 0, 'Bảo vệ vững chắc độc lập, chủ quyền, thống nhất, toàn vẹn lãnh thổ; bảo vệ Đảng, Nhà nước, nhân dân và chế độ XHCN; bảo vệ công cuộc đổi mới, lợi ích quốc gia - dân tộc và môi trường hòa bình.'],
+  [89, 8, 'Đối tượng tác chiến của nhân dân ta trong chiến tranh nhân dân bảo vệ Tổ quốc là ai?', [
+    'Chủ nghĩa đế quốc và các thế lực phản động có hành động phá hoại, xâm lược, lật đổ cách mạng Việt Nam',
+    'Mọi quốc gia có khác biệt về chế độ chính trị với Việt Nam',
+    'Các tổ chức phi chính phủ hoạt động nhân đạo tại Việt Nam',
+    'Các nước đang phát triển có biên giới tiếp giáp với Việt Nam'
+  ], 0, 'Đối tượng tác chiến là chủ nghĩa đế quốc và các thế lực phản động có hành động phá hoại, xâm lược, lật đổ cách mạng Việt Nam.'],
+  [90, 8, 'Âm mưu, thủ đoạn chủ yếu của kẻ thù khi xâm lược nước ta là gì?', [
+    'Đánh nhanh, thắng nhanh; kết hợp tiến công quân sự bên ngoài với bạo loạn lật đổ bên trong; dùng vũ khí công nghệ cao',
+    'Đánh chậm, kéo dài thời gian để làm quen địa hình Việt Nam',
+    'Chỉ sử dụng bộ binh truyền thống mà không dùng hỏa lực không quân',
+    'Không bao giờ phối hợp với các lực lượng phản động bên trong'
+  ], 0, 'Đánh nhanh, thắng nhanh; kết hợp tiến công quân sự từ bên ngoài với bạo loạn lật đổ bên trong và biện pháp phi vũ trang; bao vây, phong tỏa, tiến công hỏa lực bất ngờ, ồ ạt bằng vũ khí công nghệ cao.'],
+  [91, 8, 'Trong cuộc chiến tranh xâm lược nước ta, địch thường có điểm yếu cơ bản nào?', [
+    'Chiến tranh phi nghĩa bị phản đối; tác chiến xa, không quen địa hình, thời tiết; dễ bị sa lầy, tổn thất trước chiến tranh nhân dân',
+    'Thiếu thốn hoàn toàn về trang bị vũ khí và phương tiện vận tải',
+    'Không có khả năng sử dụng thông tin truyền thông hiện đại',
+    'Luôn được nhân dân Việt Nam ủng hộ nhiệt tình'
+  ], 0, 'Cuộc chiến tranh của địch là phi nghĩa nên bị phản đối; phải tác chiến xa, không quen địa hình, thời tiết; đối đầu với dân tộc có truyền thống yêu nước và chiến tranh nhân dân rộng khắp; dễ bị sa lầy.'],
+  [92, 8, 'Tính chất của chiến tranh nhân dân bảo vệ Tổ quốc Việt Nam XHCN là gì?', [
+    'Là chiến tranh nhân dân toàn dân, toàn diện, lấy LLVT ba thứ quân làm nòng cốt; chiến tranh chính nghĩa, tự vệ cách mạng; mang tính hiện đại',
+    'Là cuộc chiến tranh chỉ do bộ đội chủ lực tiến hành đơn độc',
+    'Là cuộc chiến tranh xâm lược nhằm chiếm đóng tài nguyên',
+    'Là cuộc chiến tranh chỉ sử dụng vũ khí thô sơ truyền thống'
+  ], 0, 'Là chiến tranh nhân dân toàn dân, toàn diện, lấy lực lượng vũ trang ba thứ quân làm nòng cốt, dưới sự lãnh đạo của Đảng; là chiến tranh chính nghĩa, tự vệ cách mạng; đồng thời mang tính hiện đại.'],
+  [93, 8, 'Phương thức địch xâm lược nước ta có thể diễn ra như thế nào?', [
+    'Bao vây, phong tỏa rồi dùng hỏa lực đánh bất ngờ, ồ ạt; tiến công bên ngoài kết hợp bạo loạn bên trong và biện pháp phi vũ trang',
+    'Chỉ gửi thông điệp đe dọa qua mạng xã hội mà không điều quân',
+    'Báo trước chính xác thời gian, địa điểm tấn công cho ta phòng bị',
+    'Chỉ tấn công ở một khu vực biên giới nhỏ lẻ duy nhất'
+  ], 0, 'Địch có thể bao vây, phong tỏa rồi dùng hỏa lực đánh bất ngờ, ồ ạt; tiến công từ bên ngoài kết hợp bạo loạn từ bên trong, tác chiến quân sự kết hợp chính trị, kinh tế, ngoại giao, thông tin.'],
+  [94, 8, 'Đặc điểm nổi bật của chiến tranh nhân dân bảo vệ Tổ quốc hiện nay là gì?', [
+    'Diễn ra khẩn trương, quyết liệt, phức tạp ngay từ đầu và trên phạm vi cả nước; hình thái và vũ khí tác chiến hiện đại',
+    'Diễn ra chậm rãi, nhẹ nhàng trong một thời gian dài ở biên giới',
+    'Không chịu tác động của bối cảnh quốc tế phức tạp',
+    'Chỉ xảy ra trên đất liền, không liên quan đến vùng trời và vùng biển'
+  ], 0, 'Diễn ra trong bối cảnh quốc tế phức tạp; bảo vệ độc lập, thống nhất và chế độ XHCN; diễn ra khẩn trương, quyết liệt, phức tạp ngay từ đầu và trên phạm vi cả nước; vũ khí, phương thức tác chiến hiện đại.'],
+  [95, 8, 'Tiến hành chiến tranh nhân dân, toàn dân đánh giặc có vị trí, ý nghĩa như thế nào?', [
+    'Là quan điểm cơ bản, phát huy cao nhất sức mạnh tổng hợp của nhân dân; tạo thế trận rộng khắp buộc địch phân tán, tiêu hao, sa lầy',
+    'Chỉ là giải pháp tạm thời khi quân đội thường trực bị thiếu quân số',
+    'Làm phân tán sự chỉ huy thống nhất của Bộ Tổng tham mưu',
+    'Chỉ áp dụng hiệu quả ở các vùng đồng bằng đông dân cư'
+  ], 0, 'Là quan điểm cơ bản, điều kiện phát huy cao nhất sức mạnh tổng hợp của nhân dân; tạo thế trận rộng khắp, buộc địch bị phân tán, tiêu hao, sa lầy.'],
+  [96, 8, 'Trong chiến tranh nhân dân, mặt trận nào giữ vai trò trực tiếp quyết định trong đánh bại lực lượng xâm lược?', [
+    'Đấu tranh quân sự',
+    'Đấu tranh văn hóa - nghệ thuật',
+    'Đấu tranh thể thao quốc tế',
+    'Đấu tranh trên lĩnh vực du lịch'
+  ], 0, 'Ta đánh địch trên tất cả các mặt trận (quân sự, chính trị, kinh tế, văn hóa - tư tưởng, ngoại giao, KH-CN, thông tin); trong đó đấu tranh quân sự giữ vai trò trực tiếp quyết định.'],
+  [97, 8, 'Đảng ta chuẩn bị cho chiến tranh nhân dân bảo vệ Tổ quốc từ thời điểm nào?', [
+    'Chuẩn bị đất nước và khu vực phòng thủ ngay từ thời bình',
+    'Chỉ bắt đầu chuẩn bị khi địch đã nổ súng xâm lược',
+    'Chỉ chuẩn bị sau khi có nghị quyết của Liên hợp quốc',
+    'Không cần chuẩn bị trước để tiết kiệm ngân sách nhà nước'
+  ], 0, 'Chuẩn bị đất nước và khu vực phòng thủ ngay từ thời bình; xây dựng tiềm lực chính trị - tinh thần, kinh tế, KH-CN, quân sự, an ninh; chuẩn bị kế hoạch, công trình, hậu cần, kỹ thuật, động viên.'],
+  [98, 8, 'Nội dung chủ yếu trong chiến tranh nhân dân bảo vệ Tổ quốc là gì?', [
+    'Tổ chức thế trận; toàn dân đánh giặc, LLVT làm nòng cốt; đánh địch toàn diện; kết hợp lực lượng tại chỗ với chủ lực; vừa chiến đấu vừa sản xuất',
+    'Tập trung toàn bộ dân cư vào một vài thành phố lớn để phòng thủ',
+    'Ngừng toàn bộ hoạt động sản xuất kinh tế ngay khi chiến tranh xảy ra',
+    'Chỉ dựa vào các binh đoàn chủ lực cơ động trên toàn quốc'
+  ], 0, 'Tổ chức thế trận chiến tranh nhân dân; toàn dân đánh giặc, LLVT làm nòng cốt; đánh địch toàn diện; kết hợp lực lượng tại chỗ với chủ lực; kết hợp tiêu hao rộng khắp với tiêu diệt lớn; vừa chiến đấu vừa bảo vệ sản xuất.'],
+  [99, 8, 'Chiến tranh nhân dân bảo vệ Tổ quốc cần kết hợp những sức mạnh nào?', [
+    'Sức mạnh dân tộc với sức mạnh thời đại; toàn dân, toàn diện với LLVT; lực lượng, thế trận và tiềm lực',
+    'Chỉ kết hợp sức mạnh của các tỉnh miền núi phía Bắc với nhau',
+    'Chỉ dựa vào sức mạnh quân sự mà bỏ qua sức mạnh chính trị - tinh thần',
+    'Chỉ sử dụng sức mạnh kinh tế để mua vũ khí nước ngoài'
+  ], 0, 'Kết hợp sức mạnh dân tộc với sức mạnh thời đại; sức mạnh toàn dân, toàn diện với sức mạnh của lực lượng vũ trang; lực lượng, thế trận và tiềm lực; chính trị - tinh thần với kinh tế, KH-CN, quân sự, an ninh, đối ngoại.'],
+  [100, 8, 'Lực lượng nào làm nòng cốt trong chiến tranh nhân dân bảo vệ Tổ quốc?', [
+    'Lực lượng vũ trang nhân dân gồm bộ đội chủ lực, bộ đội địa phương và dân quân tự vệ',
+    'Chỉ riêng lực lượng bộ đội chủ lực',
+    'Chỉ riêng lực lượng dân quân tự vệ xã',
+    'Các tổ chức tình nguyện dân sự quốc tế'
+  ], 0, 'Toàn dân tham gia; lực lượng vũ trang nhân dân gồm bộ đội chủ lực, bộ đội địa phương và dân quân tự vệ làm nòng cốt.'],
+  [101, 8, 'Trong chiến tranh bảo vệ Tổ quốc, nhân dân ta được chia thành mấy lực lượng?', [
+    '2 lực lượng (lực lượng toàn dân và lực lượng vũ trang nhân dân)',
+    '3 lực lượng',
+    '4 lực lượng',
+    '5 lực lượng'
+  ], 0, 'Chia thành hai lực lượng: lực lượng toàn dân và lực lượng vũ trang nhân dân; trong lực lượng vũ trang có ba thứ quân là bộ đội chủ lực, bộ đội địa phương và dân quân tự vệ.'],
+
+  // ================= CĐ9 (11 câu) =================
+  [102, 9, 'Khái niệm “lực lượng vũ trang nhân dân” Việt Nam là gì?', [
+    'Các tổ chức vũ trang và bán vũ trang của nhân dân Việt Nam, do Đảng lãnh đạo, Nhà nước quản lý, làm nòng cốt bảo vệ Tổ quốc và giữ gìn an ninh',
+    'Chỉ là các đơn vị quân đội thường trực thuộc Bộ Quốc phòng',
+    'Các công ty bảo vệ tư nhân được phép hoạt động tại đô thị',
+    'Các tổ chức thể thao võ thuật ở các tỉnh, thành phố'
+  ], 0, 'Lực lượng vũ trang nhân dân là các tổ chức vũ trang và bán vũ trang của nhân dân Việt Nam, do Đảng Cộng sản Việt Nam lãnh đạo, Nhà nước quản lý, làm nòng cốt bảo vệ Tổ quốc, giữ gìn an ninh quốc gia và trật tự an toàn xã hội.'],
+  [103, 9, 'Thành phần lực lượng vũ trang nhân dân Việt Nam bao gồm?', [
+    'Quân đội nhân dân, Công an nhân dân và Dân quân tự vệ',
+    'Quân đội nhân dân và Hải quan nhân dân',
+    'Công an nhân dân và lực lượng Thanh tra giao thông',
+    'Chỉ gồm Quân đội nhân dân và Công an nhân dân'
+  ], 0, 'Gồm 3 thành phần: Quân đội nhân dân, Công an nhân dân và Dân quân tự vệ.'],
+  [104, 9, 'Đâu là khó khăn trong quá trình xây dựng lực lượng vũ trang nhân dân hiện nay?', [
+    'Tình hình thế giới phức tạp; âm mưu diễn biến hòa bình; yêu cầu chiến tranh công nghệ cao; nguồn lực đất nước còn hạn chế',
+    'Đất nước không có truyền thống yêu nước và đoàn kết dân tộc',
+    'Không còn sự lãnh đạo thống nhất của Đảng Cộng sản Việt Nam',
+    'Vị thế quốc tế của Việt Nam ngày càng bị suy giảm nghiêm trọng'
+  ], 0, 'Tình hình thế giới, khu vực phức tạp; âm mưu diễn biến hòa bình, bạo loạn, xâm phạm chủ quyền; yêu cầu chiến tranh công nghệ cao; nguồn lực đất nước còn hạn chế; mặt trái kinh tế thị trường.'],
+  [105, 9, 'Đâu là thuận lợi trong quá trình xây dựng lực lượng vũ trang nhân dân hiện nay?', [
+    'Sự lãnh đạo của Đảng, quản lý của Nhà nước; chính trị ổn định; truyền thống yêu nước; thành tựu đổi mới làm tăng tiềm lực',
+    'Nguồn ngân sách vô hạn không cần tiết kiệm trong chi tiêu quốc phòng',
+    'Các thế lực thù địch đã từ bỏ hoàn toàn âm mưu chống phá Việt Nam',
+    'Công nghiệp quốc phòng Việt Nam đã đứng đầu trên thế giới'
+  ], 0, 'Có sự lãnh đạo của Đảng, quản lý của Nhà nước; chế độ chính trị ổn định; truyền thống yêu nước, đoàn kết; thành tựu đổi mới làm tăng tiềm lực; thế trận lòng dân được củng cố; quan hệ đối ngoại thuận lợi.'],
+  [106, 9, 'Đại hội Đảng lần thứ XII chỉ ra bốn nguy cơ nào vẫn còn tồn tại?', [
+    'Tụt hậu xa hơn về kinh tế; chệch hướng XHCN; tham nhũng, lãng phí; “diễn biến hòa bình” của các thế lực thù địch',
+    'Thiên tai, dịch bệnh, ô nhiễm môi trường và tắc nghẽn giao thông',
+    'Thiếu lương thực, thiếu nước sạch, mù chữ và lạm phát cao',
+    'Chiến tranh hạt nhân, khủng hoảng năng lượng, dân số già và thất nghiệp'
+  ], 0, 'Đại hội XII nêu bốn nguy cơ: tụt hậu xa hơn về kinh tế; chệch hướng xã hội chủ nghĩa; tham nhũng, lãng phí; “diễn biến hòa bình” của các thế lực thù địch.'],
+  [107, 9, 'Quan điểm, nguyên tắc xây dựng lực lượng vũ trang nhân dân lấy yếu tố nào làm cơ sở?', [
+    'Lấy chất lượng là chính, xây dựng chính trị làm cơ sở',
+    'Lấy số lượng quân đông làm yếu tố duy nhất',
+    'Lấy việc mua sắm vũ khí nước ngoài làm cơ sở duy nhất',
+    'Lấy tuổi đời của cán bộ chỉ huy làm tiêu chuẩn chính'
+  ], 0, 'Giữ vững sự lãnh đạo của Đảng; tự lực, tự cường; lấy chất lượng là chính, xây dựng chính trị làm cơ sở; bảo đảm luôn sẵn sàng chiến đấu; phù hợp nhiệm vụ và khả năng đất nước.'],
+  [108, 9, 'Nguyên tắc Đảng Cộng sản Việt Nam lãnh đạo lực lượng vũ trang nhân dân là gì?', [
+    'Tuyệt đối, trực tiếp về mọi mặt; không chia sẻ, không thông qua khâu trung gian',
+    'Gián tiếp thông qua các tổ chức xã hội và đoàn thể',
+    'Chia sẻ quyền lãnh đạo lực lượng vũ trang với các tổ chức quốc tế',
+    'Chỉ lãnh đạo về mặt tư tưởng, không lãnh đạo công tác cán bộ'
+  ], 0, 'Đảng lãnh đạo tuyệt đối, trực tiếp về mọi mặt đối với lực lượng vũ trang; không chia sẻ, không thông qua khâu trung gian.'],
+  [109, 9, 'Ngày thành lập của Quân đội nhân dân Việt Nam là ngày nào?', [
+    'Ngày 22 tháng 12 năm 1944',
+    'Ngày 19 tháng 8 năm 1945',
+    'Ngày 02 tháng 9 năm 1945',
+    'Ngày 07 tháng 5 năm 1954'
+  ], 0, 'Ngày thành lập Quân đội nhân dân Việt Nam là ngày 22 tháng 12 năm 1944 (tiền thân là Đội Việt Nam Tuyên truyền Giải phóng quân).'],
+  [110, 9, 'Xây dựng lực lượng vũ trang “chính quy” được hiểu là gì?', [
+    'Thống nhất về tổ chức, biên chế, trang bị, điều lệnh, chế độ, nền nếp, quản lý và huấn luyện; chấp hành nghiêm pháp luật, kỷ luật',
+    'Trang bị hoàn toàn bằng vũ khí tự động hóa điều khiển từ xa',
+    'Cho phép các đơn vị tự quy định trang phục và điều lệnh riêng',
+    'Chỉ cần huấn luyện giỏi bắn súng, không cần chấp hành nền nếp'
+  ], 0, 'Là xây dựng thống nhất về tổ chức, biên chế, trang bị, điều lệnh, chế độ, nền nếp, quản lý và huấn luyện; chấp hành nghiêm pháp luật, kỷ luật, bảo đảm hành động thống nhất, chính xác.'],
+  [111, 9, 'Xây dựng lực lượng vũ trang “tinh nhuệ” được hiểu là gì?', [
+    'Tinh thông về chính trị, quân sự, nghiệp vụ, kỹ thuật và chiến thuật; làm chủ vũ khí, trang bị, xử trí hiệu quả mọi tình huống',
+    'Tăng tối đa số lượng quân nhân không cần qua đào tạo bài bản',
+    'Chỉ tập trung rèn luyện thể lực mà bỏ qua giáo dục chính trị',
+    'Chỉ tuyển chọn những người có trình độ ngoại ngữ cao'
+  ], 0, 'Là tinh thông về chính trị, quân sự, nghiệp vụ, kỹ thuật và chiến thuật; có bản lĩnh, trí tuệ, kỹ năng và khả năng làm chủ vũ khí, trang bị, xử trí hiệu quả mọi tình huống.'],
+  [112, 9, 'Đâu là biện pháp chủ yếu xây dựng lực lượng vũ trang nhân dân?', [
+    'Chấn chỉnh tổ chức, biên chế; nâng cao chất lượng huấn luyện, xây dựng chính quy; xây dựng đội ngũ cán bộ; phát triển công nghiệp quốc phòng, an ninh',
+    'Cắt giảm toàn bộ công tác giáo dục chính trị ở các đơn vị cơ sở',
+    'Phụ thuộc hoàn toàn vào việc nhập khẩu trang bị hậu cần từ bên ngoài',
+    'Giảm số lượng lực lượng dự bị động viên và dân quân tự vệ'
+  ], 0, 'Chấn chỉnh tổ chức, biên chế; nâng cao chất lượng huấn luyện, giáo dục chính trị và kỷ luật; xây dựng đội ngũ cán bộ; bảo đảm vũ khí, hậu cần, kỹ thuật; phát triển công nghiệp QP-AN; chăm lo chính sách hậu phương.'],
+
+  // ================= CĐ10 (12 câu) =================
+  [113, 10, 'Quy luật tồn tại và phát triển của dân tộc Việt Nam là gì?', [
+    'Dựng nước đi đôi với giữ nước; xây dựng đất nước gắn liền với bảo vệ Tổ quốc',
+    'Chỉ cần tập trung phát triển kinh tế, bỏ qua nhiệm vụ giữ nước',
+    'Chỉ tập trung xây dựng quân đội mà không cần phát triển kinh tế',
+    'Tách biệt hoàn toàn công cuộc xây dựng và bảo vệ Tổ quốc'
+  ], 0, 'Dựng nước đi đôi với giữ nước; xây dựng đất nước gắn liền với bảo vệ Tổ quốc là quy luật tồn tại và phát triển của dân tộc Việt Nam.'],
+  [114, 10, 'Kinh tế - xã hội có tác động như thế nào đối với quốc phòng, an ninh?', [
+    'Tạo cơ sở vật chất, nguồn nhân lực, khoa học - công nghệ và ngân sách cho QP-AN; ảnh hưởng đến tổ chức lực lượng và thế trận',
+    'Không có bất kỳ tác động nào đến sức mạnh quốc phòng, an ninh',
+    'Kinh tế càng phát triển thì quốc phòng càng tự động suy yếu',
+    'Chỉ cung cấp lương thực mà không cung cấp nhân lực cho quân đội'
+  ], 0, 'Kinh tế - xã hội tạo cơ sở vật chất, nguồn nhân lực, khoa học - công nghệ và ngân sách cho QP-AN; cơ cấu, trình độ và phân bố kinh tế ảnh hưởng đến tổ chức lực lượng, thế trận và khả năng động viên.'],
+  [115, 10, 'Tác động tích cực của quốc phòng và an ninh đối với kinh tế - xã hội là gì?', [
+    'Giữ vững hòa bình, ổn định, chủ quyền; bảo vệ sản xuất, người dân; tạo môi trường an toàn thu hút đầu tư và phát triển',
+    'Làm gián đoạn sản xuất và ngăn cản các nhà đầu tư nước ngoài',
+    'Làm giảm hoàn toàn nguồn nhân lực cho các ngành kinh tế dân sự',
+    'Chỉ tiêu tốn ngân sách mà không mang lại lợi ích nào cho xã hội'
+  ], 0, 'Giữ vững hòa bình, ổn định, chủ quyền và trật tự; bảo vệ người dân, tài sản, hạ tầng và sản xuất; tạo môi trường an toàn thu hút đầu tư, hội nhập; tham gia cứu hộ cứu nạn.'],
+  [116, 10, 'Tác động tiêu cực của quốc phòng và an ninh đối với kinh tế - xã hội có thể xảy ra khi nào?', [
+    'Khi bố trí không hợp lý, chi phí quá lớn làm giảm nguồn lực đầu tư phát triển; hoạt động quân sự có thể ảnh hưởng đất đai, môi trường',
+    'Khi đất nước giữ vững được hòa bình và ổn định chính trị lâu dài',
+    'Khi lực lượng vũ trang tham gia cứu hộ cứu nạn trong thiên tai',
+    'Khi phát triển tốt các khu kinh tế - quốc phòng ở vùng biên giới'
+  ], 0, 'Nếu bố trí không hợp lý, chi phí QP-AN lớn có thể làm giảm nguồn lực đầu tư phát triển; hoạt động quân sự có thể ảnh hưởng đất đai, môi trường, giao thông; căng thẳng, xung đột gây thiệt hại sản xuất.'],
+  [117, 10, 'Kế sách tiêu biểu thời phong kiến thể hiện kết hợp kinh tế với quốc phòng là gì?', [
+    '“Ngụ binh ư nông”; “động vi binh, tĩnh vi dân”; khoan thư sức dân; xây dựng làng xã, đồn điền vừa sản xuất vừa phòng thủ',
+    'Bế quan tỏa cảng và bỏ hoang đất đai vùng biên cương',
+    'Chỉ nuôi quân thường trực đông đảo mà không cho binh lính làm ruộng',
+    'Thu thuế thật nặng của dân để xây dựng cung điện xa hoa'
+  ], 0, 'Các kế sách tiêu biểu: “ngụ binh ư nông”; “động vi binh, tĩnh vi dân”; khoan thư sức dân; xây dựng làng, xã, đồn điền và căn cứ vừa sản xuất vừa phòng thủ.'],
+  [118, 10, 'Nội dung kết hợp phát triển KT-XH với tăng cường củng cố QP-AN được thực hiện ở đâu?', [
+    'Trong chiến lược, quy hoạch, kế hoạch; theo vùng lãnh thổ, ngành lĩnh vực; khu kinh tế - quốc phòng và trong đối ngoại',
+    'Chỉ thực hiện trong ngành công nghiệp quốc phòng của quân đội',
+    'Chỉ thực hiện ở các xã miền núi giáp biên giới đất liền',
+    'Chỉ thực hiện khi đất nước có nguy cơ xảy ra chiến tranh'
+  ], 0, 'Kết hợp trong chiến lược, quy hoạch, kế hoạch phát triển; theo vùng lãnh thổ và ngành, lĩnh vực (nông-lâm-ngư, công nghiệp, giao thông, xây dựng, KH-CN, giáo dục, y tế); khu KT-QP; đối ngoại.'],
+  [119, 10, 'Nội dung kết hợp phát triển KT-XH với QP-AN trong nông nghiệp là gì?', [
+    'Quy hoạch nông, lâm, ngư nghiệp gắn bố trí dân cư và khu vực phòng thủ; phát triển biên giới, biển đảo; bảo đảm an ninh lương thực',
+    'Chuyển toàn bộ đất nông nghiệp thành khu công nghiệp nặng ở vùng biên giới',
+    'Không cần phát triển sản xuất ở vùng sâu vùng xa và hải đảo',
+    'Nhập khẩu hoàn toàn lương thực từ nước ngoài để tiết kiệm chi phí'
+  ], 0, 'Quy hoạch nông, lâm, ngư nghiệp gắn với bố trí dân cư và thế trận khu vực phòng thủ; phát triển vùng biên giới, biển đảo; xây dựng hậu cần tại chỗ; bảo vệ rừng, tài nguyên, an ninh lương thực.'],
+  [120, 10, 'Nội dung kết hợp phát triển KT-XH với QP-AN trong lĩnh vực khoa học - công nghệ ưu tiên điều gì?', [
+    'Ưu tiên nghiên cứu công nghệ lưỡng dụng; gắn chương trình KH-CN quốc gia với yêu cầu QP-AN; bảo vệ bí mật, an ninh mạng',
+    'Chỉ nghiên cứu công nghệ phục vụ giải trí và thương mại dân sự',
+    'Cấm chuyển giao mọi thành tựu khoa học giữa dân sự và quốc phòng',
+    'Bỏ qua vấn đề sở hữu trí tuệ và an ninh mạng quốc gia'
+  ], 0, 'Ưu tiên nghiên cứu công nghệ lưỡng dụng; gắn chương trình KH-CN quốc gia với yêu cầu QP-AN; phát triển công nghiệp QP-AN; bảo vệ bí mật, an ninh mạng và sở hữu trí tuệ; đào tạo nhân lực.'],
+  [121, 10, 'Nội dung kết hợp trong thực hiện nhiệm vụ chiến lược bảo vệ Tổ quốc yêu cầu điều gì?', [
+    'Mọi chiến lược, quy hoạch, dự án phải tính đến yêu cầu bảo vệ Tổ quốc; chuẩn bị động viên kinh tế, nhân lực, phương tiện',
+    'Các dự án kinh tế chỉ cần quan tâm đến lợi nhuận trước mắt',
+    'Không cần bảo vệ không gian mạng trong các chiến lược phát triển',
+    'Chỉ chuẩn bị phương tiện khi đã có lệnh tổng động viên'
+  ], 0, 'Mọi chiến lược, quy hoạch và dự án phải tính đến yêu cầu bảo vệ Tổ quốc; xây dựng tiềm lực và khu vực phòng thủ; chuẩn bị động viên kinh tế, nhân lực, phương tiện; bảo vệ mục tiêu trọng yếu và không gian mạng.'],
+  [122, 10, 'Nguyên tắc hoạt động đối ngoại của nước ta hiện nay là gì?', [
+    'Độc lập, tự chủ, hòa bình, hữu nghị, hợp tác và phát triển; đa phương hóa, đa dạng hóa quan hệ; bảo đảm cao nhất lợi ích quốc gia - dân tộc',
+    'Chỉ thiết lập quan hệ ngoại giao với các nước láng giềng có chung biên giới',
+    'Tham gia liên minh quân sự để đối phó với các nước khác',
+    'Đóng cửa, hạn chế hội nhập kinh tế quốc tế để bảo đảm an ninh'
+  ], 0, 'Độc lập, tự chủ, hòa bình, hữu nghị, hợp tác và phát triển; đa phương hóa, đa dạng hóa quan hệ; Việt Nam là bạn, đối tác tin cậy và thành viên có trách nhiệm; bảo đảm cao nhất lợi ích quốc gia - dân tộc.'],
+  [123, 10, 'Nội dung kết hợp phát triển KT-XH với QP-AN trong lĩnh vực đối ngoại là gì?', [
+    'Mở rộng hợp tác gắn với bảo vệ độc lập, chủ quyền; lựa chọn đối tác phù hợp; quản lý đầu tư nước ngoài tại khu vực trọng yếu',
+    'Cho phép nước ngoài tự do đầu tư vào mọi khu vực quân sự nhạy cảm',
+    'Tách rời đối ngoại Đảng, ngoại giao Nhà nước với đối ngoại quốc phòng',
+    'Không cần kiểm tra, lựa chọn đối tác khi ký kết hợp đồng quốc tế'
+  ], 0, 'Mở rộng hợp tác kinh tế, văn hóa, khoa học gắn với bảo vệ độc lập, chủ quyền và an ninh; lựa chọn đối tác, dự án, địa bàn phù hợp; quản lý đầu tư nước ngoài tại khu vực trọng yếu; đấu tranh hòa bình.'],
+  [124, 10, 'Giải pháp nào sau đây thực hiện tốt kết hợp phát triển KT-XH với tăng cường củng cố QP-AN?', [
+    'Tăng cường lãnh đạo của Đảng, quản lý của Nhà nước; hoàn thiện pháp luật, quy hoạch tích hợp; phát triển công nghiệp lưỡng dụng; thanh tra, kiểm tra',
+    'Tách riêng quy hoạch kinh tế và quy hoạch quốc phòng không liên quan nhau',
+    'Bỏ qua việc kiểm tra, sơ kết và tổng kết hằng năm',
+    'Giảm sự phối hợp giữa các bộ, ngành và chính quyền địa phương'
+  ], 0, 'Tăng cường lãnh đạo của Đảng, quản lý của Nhà nước; nâng cao nhận thức; hoàn thiện pháp luật, chính sách; xây dựng quy hoạch tích hợp; phối hợp liên ngành; xây dựng công nghiệp lưỡng dụng; thanh tra, kiểm tra.']
+];
+
+const QUESTIONS = RAW_QUESTIONS.map(q => ({
+  id: q[0],
+  lessonId: q[1],
+  question: q[2],
+  options: q[3],
+  correct: q[4],
+  explanation: q[5]
+}));
+
+// ============================================================
+// QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE
+// ============================================================
+const STORAGE_KEY = 'gdqp_cd_2026_progress_v1';
+
+let state = {
+  view: 'home', // home | quiz | result | flashcard
+  quizTitle: '',
+  quizList: [], // [{...question, shuffledOptions, shuffledCorrect}]
+  currentIndex: 0,
+  answers: {}, // { questionId: selectedOriginalIndex }
+  shuffleQuestions: true,
+  shuffleOptions: true,
+  flashcardLesson: 'all',
+  progress: loadProgress()
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { answered: {}, wrongIds: [] };
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+}
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================================================
+// ĐIỀU HƯỚNG & KHỞI TẠO BÀI THI
+// ============================================================
+function goHome() {
+  state.view = 'home';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startQuiz(questions, title, forceShuffle) {
+  if (!questions || questions.length === 0) {
+    showToast('Không có câu hỏi nào trong mục này!');
+    return;
+  }
+  const doShuffleQ = typeof forceShuffle === 'boolean' ? forceShuffle : state.shuffleQuestions;
+  const baseList = doShuffleQ ? shuffleArray(questions) : questions.slice();
+
+  state.quizList = baseList.map(q => {
+    let idxOrder = [0, 1, 2, 3];
+    if (state.shuffleOptions) idxOrder = shuffleArray(idxOrder);
+    return {
+      ...q,
+      displayOptions: idxOrder.map(origIdx => ({ text: q.options[origIdx], origIdx })),
+      displayCorrect: idxOrder.indexOf(q.correct)
+    };
+  });
+
+  state.quizTitle = title;
+  state.currentIndex = 0;
+  state.answers = {};
+  state.view = 'quiz';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startRandom30() {
+  const pool = shuffleArray(QUESTIONS).slice(0, 30);
+  startQuiz(pool, 'Thi thử ngẫu nhiên (30 câu)', false);
+}
+
+function startAll124() {
+  startQuiz(QUESTIONS, 'Thi thử toàn bộ (124 câu)', true);
+}
+
+function startByPart(part) {
+  const lessonIds = LESSONS.filter(l => l.part === part).map(l => l.id);
+  const pool = QUESTIONS.filter(q => lessonIds.includes(q.lessonId));
+  startQuiz(pool, `Ôn tập phần ${part} (${pool.length} câu)`);
+}
+
+function startByLesson(lessonId) {
+  const lesson = LESSONS.find(l => l.id === lessonId);
+  const pool = QUESTIONS.filter(q => q.lessonId === lessonId);
+  startQuiz(pool, `${lesson.code}: ${lesson.title}`);
+}
+
+function startWrongReview() {
+  const wrongIds = state.progress.wrongIds || [];
+  const pool = QUESTIONS.filter(q => wrongIds.includes(q.id));
+  if (pool.length === 0) {
+    showToast('Tuyệt vời! Bạn chưa có câu sai nào cần ôn lại.');
+    return;
+  }
+  startQuiz(pool, `Ôn tập câu sai (${pool.length} câu)`);
+}
+
+function openFlashcards(lessonId = 'all') {
+  state.flashcardLesson = lessonId;
+  state.view = 'flashcard';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetProgress() {
+  state.progress = { answered: {}, wrongIds: [] };
+  saveProgress();
+  showToast('Đã xóa tiến độ học tập.');
+  render();
+}
+
+// ============================================================
+// RENDER GIAO DIỆN
+// ============================================================
+function render() {
+  const app = document.getElementById('app');
+  if (state.view === 'home') renderHome(app);
+  else if (state.view === 'quiz') renderQuiz(app);
+  else if (state.view === 'result') renderResult(app);
+  else if (state.view === 'flashcard') renderFlashcards(app);
+}
+
+function renderHome(container) {
+  const answeredMap = state.progress.answered || {};
+  const totalAnswered = Object.keys(answeredMap).length;
+  const totalCorrect = Object.values(answeredMap).filter(Boolean).length;
+  const wrongCount = (state.progress.wrongIds || []).length;
+  const pct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+
+  container.innerHTML = `
+    <div class="space-y-4 animate-fade-in">
+      <!-- Progress Summary Card -->
+      <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-army-100">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Tiến độ ôn tập</h2>
+            <p class="text-xs text-slate-500">Tự động lưu trên thiết bị của bạn</p>
+          </div>
+          <span class="text-2xl font-extrabold text-army-700">${pct}%</span>
+        </div>
+        <div class="w-full h-2.5 bg-army-100 rounded-full overflow-hidden mb-4">
+          <div class="h-full bg-army-600 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <div class="text-lg font-bold text-slate-800">${QUESTIONS.length}</div>
+            <div class="text-[11px] text-slate-500 font-medium">Tổng số câu</div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100">
+            <div class="text-lg font-bold text-emerald-700">${totalCorrect}</div>
+            <div class="text-[11px] text-emerald-700 font-medium">Đã trả lời đúng</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-2.5 border border-rose-100">
+            <div class="text-lg font-bold text-rose-600">${wrongCount}</div>
+            <div class="text-[11px] text-rose-600 font-medium">Cần ôn lại</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="startRandom30()" class="bg-army-700 hover:bg-army-800 active:scale-[0.99] text-white rounded-2xl p-4 text-left shadow-sm transition flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-amber-300 uppercase tracking-wide">Đề xuất</div>
+            <div class="text-base font-bold mt-0.5">Thi thử ngẫu nhiên (30 câu)</div>
+            <div class="text-xs text-army-100 mt-0.5">Trộn câu hỏi & đáp án tự động</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+        </button>
+
+        <button onclick="startAll124()" class="bg-white hover:bg-army-50 active:scale-[0.99] text-slate-800 rounded-2xl p-4 text-left shadow-sm border border-army-200 transition flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-army-600 uppercase tracking-wide">Toàn diện</div>
+            <div class="text-base font-bold mt-0.5">Thi thử toàn bộ (124 câu)</div>
+            <div class="text-xs text-slate-500 mt-0.5">Đầy đủ 10 bài từ CĐ1 đến CĐ10</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-army-100 text-army-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </button>
+      </section>
+
+      <!-- Secondary Actions -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button onclick="startByPart('KT1')" class="bg-white hover:bg-army-50 border border-slate-200 rounded-xl p-3 text-center transition">
+          <div class="text-sm font-bold text-army-700">Phần KT1</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">CĐ1–CĐ6 (76 câu)</div>
+        </button>
+        <button onclick="startByPart('KT2')" class="bg-white hover:bg-army-50 border border-slate-200 rounded-xl p-3 text-center transition">
+          <div class="text-sm font-bold text-army-700">Phần KT2</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">CĐ7–CĐ10 (48 câu)</div>
+        </button>
+        <button onclick="startWrongReview()" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl p-3 text-center transition">
+          <div class="text-sm font-bold text-rose-700">Ôn câu sai</div>
+          <div class="text-[11px] text-rose-600 mt-0.5">${wrongCount} câu cần xem</div>
+        </button>
+        <button onclick="openFlashcards('all')" class="bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl p-3 text-center transition">
+          <div class="text-sm font-bold text-amber-800">Xem nhanh</div>
+          <div class="text-[11px] text-amber-700 mt-0.5">Flashcard đáp án</div>
+        </button>
+      </section>
+
+      <!-- Options Bar -->
+      <section class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-4 py-2.5 border border-slate-200 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" ${state.shuffleQuestions ? 'checked' : ''} onchange="state.shuffleQuestions = this.checked" class="w-4 h-4 accent-army-600 rounded">
+          <span class="font-medium text-slate-700">Trộn câu hỏi</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" ${state.shuffleOptions ? 'checked' : ''} onchange="state.shuffleOptions = this.checked" class="w-4 h-4 accent-army-600 rounded">
+          <span class="font-medium text-slate-700">Trộn đáp án A/B/C/D</span>
+        </label>
+        ${totalAnswered > 0 ? `<button onclick="resetProgress()" class="text-rose-600 hover:underline font-medium">Xóa tiến độ</button>` : ''}
+      </section>
+
+      <!-- Lesson List -->
+      <section class="space-y-2.5">
+        <h3 class="text-sm font-bold text-slate-700 px-1">Ôn tập theo từng bài (10 bài)</h3>
+        <div class="space-y-2">
+          ${LESSONS.map(lesson => {
+            const qs = QUESTIONS.filter(q => q.lessonId === lesson.id);
+            const doneCorrect = qs.filter(q => answeredMap[q.id] === true).length;
+            const lp = Math.round((doneCorrect / qs.length) * 100);
+            return `
+              <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 hover:border-army-300 transition flex items-center justify-between gap-3">
+                <button onclick="startByLesson(${lesson.id})" class="flex-1 text-left focus:outline-none">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold ${lesson.part === 'KT1' ? 'bg-army-100 text-army-800' : 'bg-sky-100 text-sky-800'}">${lesson.code}</span>
+                    <span class="text-[11px] font-medium text-slate-400">${lesson.part} • ${qs.length} câu</span>
+                    ${doneCorrect > 0 ? `<span class="text-[11px] font-semibold text-emerald-600 ml-auto">${doneCorrect}/${qs.length} đúng</span>` : ''}
+                  </div>
+                  <div class="text-sm font-semibold text-slate-800 leading-snug">${lesson.title}</div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+                    <div class="h-full bg-army-500 rounded-full" style="width: ${lp}%"></div>
+                  </div>
+                </button>
+                <button onclick="openFlashcards(${lesson.id})" title="Xem nhanh đáp án bài này" class="p-2.5 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-700 border border-slate-200 transition shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderQuiz(container) {
+  const q = state.quizList[state.currentIndex];
+  const total = state.quizList.length;
+  const userAns = state.answers[q.id]; // origIdx or undefined
+  const hasAnswered = userAns !== undefined;
+  const isCorrect = hasAnswered && userAns === q.correct;
+  const lesson = LESSONS.find(l => l.id === q.lessonId);
+  const progressPct = ((state.currentIndex + 1) / total) * 100;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  container.innerHTML = `
+    <div class="space-y-3 animate-fade-in">
+      <!-- Quiz Top Bar -->
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="goHome()" class="text-xs font-semibold text-slate-600 hover:text-army-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          Thoát
+        </button>
+        <div class="text-xs font-bold text-slate-700 truncate">${state.quizTitle}</div>
+        <button onclick="openJumpModal()" class="text-xs font-semibold text-army-700 bg-army-100 hover:bg-army-200 px-3 py-1.5 rounded-lg flex items-center gap-1 shrink-0">
+          <span>${state.currentIndex + 1}/${total}</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-army-100 rounded-full overflow-hidden">
+        <div class="h-full bg-army-600 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-army-100 text-army-800">${lesson.code} • ${lesson.part}</span>
+          <span class="text-xs text-slate-400 font-medium">Câu ${state.currentIndex + 1}</span>
+        </div>
+        <h2 class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed mb-5">${q.question}</h2>
+
+        <!-- Options -->
+        <div class="space-y-2.5">
+          ${q.displayOptions.map((opt, idx) => {
+            let btnClass = 'bg-slate-50 border-slate-200 text-slate-800 hover:border-army-400 hover:bg-army-50';
+            let badgeClass = 'bg-white text-slate-600 border-slate-300';
+            if (hasAnswered) {
+              if (opt.origIdx === q.correct) {
+                btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                badgeClass = 'bg-emerald-500 text-white border-emerald-500';
+              } else if (opt.origIdx === userAns) {
+                btnClass = 'bg-rose-50 border-rose-500 text-rose-900';
+                badgeClass = 'bg-rose-500 text-white border-rose-500';
+              } else {
+                btnClass = 'bg-slate-50 border-slate-100 text-slate-400 opacity-75';
+                badgeClass = 'bg-slate-100 text-slate-400 border-slate-200';
+              }
+            }
+            return `
+              <button ${hasAnswered ? 'disabled' : ''} onclick="selectAnswer(${q.id}, ${opt.origIdx})"
+                class="w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 active:scale-[0.99] ${btnClass}">
+                <span class="w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}">${letters[idx]}</span>
+                <span class="text-sm leading-relaxed flex-1">${opt.text}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Explanation Box -->
+        ${hasAnswered ? `
+          <div class="mt-5 p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} animate-fade-in">
+            <div class="flex items-center gap-2 font-bold text-sm mb-1.5 ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}">
+              ${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng — Đáp án đúng là phương án được tô xanh'}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"><strong class="text-slate-800">Đáp án gốc / Giải thích:</strong> ${q.explanation}</p>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Fixed Bottom Navigation -->
+      <div class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <button onclick="prevQuestion()" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm disabled:opacity-40 hover:bg-slate-50 transition flex-1 max-w-[130px]">
+            ← Câu trước
+          </button>
+          ${state.currentIndex < total - 1 ? `
+            <button onclick="nextQuestion()" class="px-5 py-3 rounded-xl bg-army-700 hover:bg-army-800 text-white font-bold text-sm shadow-sm transition flex-1">
+              Câu tiếp theo →
+            </button>
+          ` : `
+            <button onclick="finishQuiz()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex-1">
+              Xem kết quả ✓
+            </button>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectAnswer(questionId, origIdx) {
+  if (state.answers[questionId] !== undefined) return;
+  const q = QUESTIONS.find(item => item.id === questionId);
+  state.answers[questionId] = origIdx;
+
+  const isCorrect = origIdx === q.correct;
+  state.progress.answered[questionId] = isCorrect;
+  const wrongSet = new Set(state.progress.wrongIds || []);
+  if (isCorrect) {
+    wrongSet.delete(questionId);
+  } else {
+    wrongSet.add(questionId);
+  }
+  state.progress.wrongIds = Array.from(wrongSet);
+  saveProgress();
+  render();
+}
+
+function prevQuestion() {
+  if (state.currentIndex > 0) {
+    state.currentIndex--;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function nextQuestion() {
+  if (state.currentIndex < state.quizList.length - 1) {
+    state.currentIndex++;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function finishQuiz() {
+  closeJumpModal();
+  state.view = 'result';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderResult(container) {
+  const total = state.quizList.length;
+  let correctCount = 0;
+  let wrongList = [];
+  const byLesson = {};
+
+  state.quizList.forEach(q => {
+    const ans = state.answers[q.id];
+    const ok = ans === q.correct;
+    if (ok) correctCount++;
+    else wrongList.push(q);
+
+    if (!byLesson[q.lessonId]) byLesson[q.lessonId] = { total: 0, correct: 0 };
+    byLesson[q.lessonId].total++;
+    if (ok) byLesson[q.lessonId].correct++;
+  });
+
+  const score10 = ((correctCount / total) * 10).toFixed(1);
+  const pct = Math.round((correctCount / total) * 100);
+  const badgeColor = pct >= 80 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : pct >= 50 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-rose-700 bg-rose-50 border-rose-200';
+  const badgeText = pct >= 80 ? 'Xuất sắc! Sẵn sàng thi!' : pct >= 50 ? 'Khá ổn! Ôn thêm các câu sai nhé' : 'Cần cố gắng ôn kỹ lại lý thuyết';
+
+  container.innerHTML = `
+    <div class="space-y-4 animate-fade-in">
+      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200">
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-bold border mb-3 ${badgeColor}">${badgeText}</div>
+        <div class="text-5xl font-extrabold text-army-700 tracking-tight">${score10}<span class="text-xl text-slate-400 font-semibold">/10</span></div>
+        <p class="text-sm text-slate-600 mt-2">Trả lời đúng <strong class="text-slate-800">${correctCount}/${total}</strong> câu (${pct}%)</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-6">
+          ${wrongList.length > 0 ? `
+            <button onclick="startQuiz(state.quizList.filter(q => state.answers[q.id] !== q.correct), 'Làm lại câu sai')" class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+              Làm lại ${wrongList.length} câu sai
+            </button>
+          ` : ''}
+          <button onclick="goHome()" class="py-3 px-4 rounded-xl bg-army-700 hover:bg-army-800 text-white font-bold text-sm transition ${wrongList.length === 0 ? 'sm:col-span-2' : ''}">
+            Quay về trang chủ
+          </button>
+        </div>
+      </div>
+
+      <!-- Breakdown by lesson -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Phân tích theo bài học</h3>
+        <div class="space-y-2.5">
+          ${Object.keys(byLesson).map(id => {
+            const lesson = LESSONS.find(l => l.id === Number(id));
+            const stat = byLesson[id];
+            const lp = Math.round((stat.correct / stat.total) * 100);
+            return `
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-semibold text-slate-700 truncate pr-2">${lesson.code}: ${lesson.title}</span>
+                  <span class="font-bold shrink-0 ${lp >= 80 ? 'text-emerald-600' : lp >= 50 ? 'text-amber-600' : 'text-rose-600'}">${stat.correct}/${stat.total} (${lp}%)</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${lp >= 80 ? 'bg-emerald-500' : lp >= 50 ? 'bg-amber-500' : 'bg-rose-500'}" style="width: ${lp}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderFlashcards(container) {
+  const filtered = state.flashcardLesson === 'all'
+    ? QUESTIONS
+    : QUESTIONS.filter(q => q.lessonId === state.flashcardLesson);
+
+  container.innerHTML = `
+    <div class="space-y-3 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="text-xs font-semibold text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">← Trang chủ</button>
+        <span class="text-sm font-bold text-slate-800">Xem nhanh đáp án (${filtered.length} câu)</span>
+      </div>
+
+      <!-- Horizontal Lesson Filter -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+        <button onclick="openFlashcards('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 border transition ${state.flashcardLesson === 'all' ? 'bg-army-700 text-white border-army-700' : 'bg-white text-slate-600 border-slate-200'}">Tất cả</button>
+        ${LESSONS.map(l => `
+          <button onclick="openFlashcards(${l.id})" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 border transition ${state.flashcardLesson === l.id ? 'bg-army-700 text-white border-army-700' : 'bg-white text-slate-600 border-slate-200'}">${l.code}</button>
+        `).join('')}
+      </div>
+
+      <div class="space-y-2.5">
+        ${filtered.map((q, idx) => {
+          const lesson = LESSONS.find(l => l.id === q.lessonId);
+          return `
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-army-100 text-army-800">${lesson.code}</span>
+                <span class="text-[11px] text-slate-400 font-medium">Câu ${idx + 1}</span>
+              </div>
+              <p class="text-sm font-bold text-slate-800 mb-2 leading-snug">${q.question}</p>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs sm:text-sm text-emerald-950 leading-relaxed">
+                <span class="font-bold text-emerald-700">Đáp án: </span>${q.explanation}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openJumpModal() {
+  const grid = document.getElementById('jumpGrid');
+  grid.innerHTML = state.quizList.map((q, idx) => {
+    const ans = state.answers[q.id];
+    let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+    if (ans !== undefined) {
+      cls = ans === q.correct ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-rose-500 text-white border-rose-500';
+    }
+    if (idx === state.currentIndex) cls += ' ring-2 ring-army-600 ring-offset-1';
+    return `<button onclick="jumpTo(${idx})" class="h-10 rounded-lg border text-xs font-bold transition ${cls}">${idx + 1}</button>`;
+  }).join('');
+  document.getElementById('jumpModal').classList.remove('hidden');
+}
+
+function closeJumpModal() {
+  document.getElementById('jumpModal').classList.add('hidden');
+}
+
+function jumpTo(idx) {
+  state.currentIndex = idx;
+  closeJumpModal();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openShareModal() {
+  document.getElementById('shareModal').classList.remove('hidden');
+}
+
+function closeShareModal() {
+  document.getElementById('shareModal').classList.add('hidden');
+}
+
+function copyLink() {
+  const url = window.location.href;
+  const el = document.createElement('textarea');
+  el.value = url;
+  document.body.appendChild(el);
+  el.select();
+  try {
+    document.execCommand('copy');
+    showToast('Đã sao chép đường dẫn!');
+  } catch (e) {
+    showToast('Không thể sao chép tự động.');
+  }
+  document.body.removeChild(el);
+  closeShareModal();
+}
+
+// Close modals on backdrop click
+document.getElementById('jumpModal').addEventListener('click', e => {
+  if (e.target.id === 'jumpModal') closeJumpModal();
+});
+document.getElementById('shareModal').addEventListener('click', e => {
+  if (e.target.id === 'shareModal') closeShareModal();
+});
+
+// Khởi chạy
+render();
+</script>
+</body>
+</html>
